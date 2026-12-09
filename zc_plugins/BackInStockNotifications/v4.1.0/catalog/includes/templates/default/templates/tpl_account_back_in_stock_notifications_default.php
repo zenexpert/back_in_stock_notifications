@@ -20,9 +20,9 @@ declare(strict_types=1);
  * @var array  $subscribed_notification_lists
  *
  * @package     ceon_back_in_stock_notifications
- *  * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
-  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
-   * @version     $Id: tpl_account_back_in_stock_notifications_default.php 2026-08-22 OldNGrey BMH Ver4.0
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
+ * @version     $Id: tpl_account_back_in_stock_notifications_default.php 2026-12-09 torvista
  */
 
 ?>
@@ -64,7 +64,7 @@ if (count($subscribed_notification_lists) === 0) {
     echo ACCOUNT_BACK_IN_STOCK_NOTIFICATIONS_NOT_SUBSCRIBED;
 } else {
 ?>
-        <table style="width:100%">
+        <table style="width:100%;">
             <tr>
                 <th class="AccountBackInStockNotificationsListing"><?= ACCOUNT_BACK_IN_STOCK_NOTIFICATIONS_TABLE_HEADER_SUBSCRIBED ?></th>
                 <th class="AccountBackInStockNotificationsListing"><?= ACCOUNT_BACK_IN_STOCK_NOTIFICATIONS_TABLE_HEADER_PRODUCT ?></th>
@@ -74,7 +74,7 @@ if (count($subscribed_notification_lists) === 0) {
     foreach ($subscribed_notification_lists as $i => $subscription) {
         $class = $row_class[$i % 2];
         $product_page = zen_get_info_page((int)$subscription['product_id']);
-        $product_link = zen_href_link($product_page, 'products_id=' . (int)$subscription['product_id'], $request_type);
+        $product_link = zen_href_link($product_page, 'products_id=' . (int)$subscription['product_id']);
         // Pre-escaped upstream by header_php.php
         $product_display_name = htmlentities($subscription['product_name'], ENT_COMPAT, CHARSET);
         $date_subscribed = zen_date_long($subscription['date']);
