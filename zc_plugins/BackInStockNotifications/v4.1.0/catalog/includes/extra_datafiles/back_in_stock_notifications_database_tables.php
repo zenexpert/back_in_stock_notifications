@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Database Table Name Definition.
  *
@@ -19,5 +21,3 @@ if (!defined('DB_PREFIX')) {
 
 define('TABLE_BACK_IN_STOCK_NOTIFICATION_SUBSCRIPTIONS', DB_PREFIX .
     'back_in_stock_notification_subscriptions');
-
-?>

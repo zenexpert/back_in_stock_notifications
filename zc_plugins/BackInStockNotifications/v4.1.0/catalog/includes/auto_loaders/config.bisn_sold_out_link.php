@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * config.bisn_sold_out_link.php
  *
@@ -20,17 +23,17 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
  * @version     $Id: tpl_back_in_stock_notification_unsubscribe_default.php 2026-08-22 OldNGrey BMH Ver4.0
  */
- 
+
 if (!defined('IS_ADMIN_FLAG')) {
     die('Illegal Access');
 }
 
-$autoLoadConfig[201][] = array(
+$autoLoadConfig[201][] = [
     'autoType' => 'class',
     'loadFile' => 'observers/bisn_sold_out_link.php',
-);
-$autoLoadConfig[201][] = array(
+];
+$autoLoadConfig[201][] = [
     'autoType' => 'classInstantiate',
     'className' => 'zcObserverBisnSoldOutLink',
     'objectName' => 'zcObserverBisnSoldOutLink',
-);
+];

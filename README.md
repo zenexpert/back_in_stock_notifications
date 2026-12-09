@@ -5,7 +5,9 @@
 **Architecture:** Encapsulated plugin (`zc_plugins`), observer-based  
 **Current package:** `zc_plugins/BackInStockNotifications/v4.1.0/`
 
-If a product is out of stock, customers can subscribe to receive an e-mail when it is available again. Staff manage subscriptions and send (or schedule) restock notifications from admin. Customers can cancel from My Account or via unsubscribe links in e-mail.
+When a product is out of stock, a subscription form is shown on that product's page so customers can choose to be notified by e-mail when it is back in stock.  
+The subscriptions can be managed per product/per customer in the Admin or a cron job may be used to send the noticiations automatically.  
+Customers nay cancel their subscription from their account or via an unsubscribe link in the initial subscription confirmation e-mail.
 
 Full HTML documentation: [`v4.1.0/readme.html`](zc_plugins/BackInStockNotifications/v4.1.0/readme.html)  
 Changelog: [`v4.1.0/changelog.txt`](zc_plugins/BackInStockNotifications/v4.1.0/changelog.txt)
@@ -28,6 +30,10 @@ For My Account unsubscribe options, set **Configuration -> Customer Details -> C
 
 ## Installation / Upgrade
 
+**Note that the installation of this encapsulated version will remove/delete the files of the previous/non-encapsulated version.  
+Thus removing any customisations you have made.**
+Ensure you take the necessary steps to account for this.
+
 Schema, configuration, admin pages, `bisn_cron.php`, and e-mail templates are managed **only** by Plugin Manager.
 
 1. Backup the database and any customized files under `email/`.
@@ -46,7 +52,8 @@ Schema, configuration, admin pages, `bisn_cron.php`, and e-mail templates are ma
 
 Do **not** rely on visiting the admin BISN page or `&check-config=1` to install or upgrade. Those runtime installers were removed in 4.1.0.
 
-Uninstall via Plugin Manager removes configuration, admin pages, matching e-mail templates, `bisn_cron.php`, and **drops the subscriptions table**. Export any lists you need first.
+Uninstall via Plugin Manager removes configuration, admin pages, matching e-mail templates, `bisn_cron.php`, and **drops the subscriptions table**.  
+Export any data you need prior to uninstallation.
 
 ---
 
@@ -65,7 +72,8 @@ Uninstall via Plugin Manager removes configuration, admin pages, matching e-mail
 | Cron: Minimum Seconds Between Runs | `300` | Skip if last run was too recent |
 | Cron: Delay Between E-mails (ms) | `100` | Pause between messages to reduce bursts |
 
-When cron is enabled, **Catalog -> Ceon Back In Stock Notifications** shows ready-to-copy wget and CLI examples.
+When cron is enabled, **Catalog -> Ceon Back In Stock Notifications** displays examples of wget and CLI commands to set up a cron job.  
+It is common that minor changes may be necessary for your specific server configuration so consult with your hosting if the examples do not work.
 
 ---
 
@@ -92,18 +100,20 @@ When cron is enabled, **Catalog -> Ceon Back In Stock Notifications** shows read
 
 ## Uninstall note (legacy README correction)
 
-Earlier packaging notes said uninstall would not remove BISN database tables. **As of the encapsulated ScriptedInstaller, uninstall drops the subscriptions table.** Export data before uninstalling.
+Earlier packaging notes said uninstall would not remove BISN database tables.  
+**This encapsulated ScriptedInstaller DOES drop the subscriptions table.**  
+So export any data you need **before** uninstalling.
 
 ---
 
 ## Background / credits
 
 - Original Ceon Back In Stock Notifications (Conor Kerr)
-- Major Zen Cart updates by Torvista (multi-language, attributes, ongoing maintenance)
+- Major Zen Cart updates by Torvista (multi-language and general life-support)
 - Encapsulated Zen Cart 2.x packaging by OldNGrey (BMH), based on BISN 3.5 / Torvista 3.2.2
 - Additional storefront / Alpine-safe observers, cron throttling, and Plugin Manager–only upgrades by ZenExpert
 
-Upstream: https://github.com/OldNGreyBMR/back_in_stock_notifications  
+GitHub Repository for PRs and Issues: https://github.com/zenexpert/back_in_stock_notifications  
 Forum plugin ID: 773
 
 The old Ceon XHTML placeholder template engine for the storefront subscribe form has been retired in favour of standard Zen Cart PHP templates (`zen_draw_form` / `zen_image_submit`). Field names, anchors, reCAPTCHA hooks, and language constants are preserved.

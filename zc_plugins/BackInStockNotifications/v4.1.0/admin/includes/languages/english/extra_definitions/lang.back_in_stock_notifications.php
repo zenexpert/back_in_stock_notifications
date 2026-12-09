@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Admin Extra Language Definitions.
  *
@@ -14,9 +16,7 @@
 // BMH 2022-10-14
 $define =[
     'BOX_CEON_BACK_IN_STOCK_NOTIFICATIONS' => 'Ceon Back In Stock Notifications',
-    'BOX_CEON_BACK_IN_STOCK_NOTIFICATIONS_CONFIG_GROUP' => 'Ceon Back In Stock Notifications', 
+    'BOX_CEON_BACK_IN_STOCK_NOTIFICATIONS_CONFIG_GROUP' => 'Ceon Back In Stock Notifications',
     'TABLE_HEADING_PRODUCT_MODEL' => 'Product Model', // BMH
     ];
 return $define;
-
-?>

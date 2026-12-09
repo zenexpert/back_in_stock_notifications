@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications English Language Definitions - Can be used on main Back In Stock
  * Notification page, on Product Info page or any of the Product Listing pages. Also used on main
@@ -13,8 +14,7 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: back_in_stock_notifications.php 12 Nov 2025 torvista
- * @version     2026-08-21 V3.5 OldNGrey BMH convert to lang file
+ * @version     lang.back_in_stock_notifications.php 2026-12-09 torvista
  */
 
 /**
@@ -32,8 +32,8 @@ declare(strict_types=1);
     'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_LINK' => 'To be notified when this product is back in stock please <a href="%s">click here</a>.' ,
     'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_LINK_LOGIN' => 'To be notified when this product is back in stock please <a href="%s">click here to Login first</a>.' ,
     'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_TITLE' => 'Let us notify you when this product is back in stock' ,
-    'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO' => 'Enter your details below and we will send you an e-mail when this product is back in stock:<br><span style="font-size:medium;font-weight:bold;">%s</span>' , //inline css used here: better than putting only this in a discrete file for product_info
-    'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO_ATTS' => 'Enter your details below and we will send you an e-mail when the selected product is back in stock:<br><span style="font-size:medium;font-weight:bold;">%s</span>' , //inline css used here: better than putting only this in a discrete file for product_info
+    'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO' => 'Enter your details below, and we will e-mail you when this product is back in stock:<br><span style="font-size:medium;font-weight:bold;">%s</span>' , //inline CSS used here: better than putting only this in a discrete file for product_info
+    'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO_ATTS' => 'Enter your details below, and we will e-mail you when the selected product is back in stock:<br><span style="font-size:medium;font-weight:bold;">%s</span>' , //inline CSS used here: better than putting only this in a discrete file for product_info
     'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_NOTICE' => 'We will not send you any other e-mails or add you to our newsletter list, you will only be e-mailed about <b>this</b> product.' ,
 
     'BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_NAME' => 'Name' ,

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @copyright   Copyright 2004-2012 Ceon
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: class.CeonXHTMLHiTemplate.php 2023-11-11 torvista
+ * @version     $Id: class.CeonXHTMLHiTemplate.php 2026-12-09 torvista
  */
 class CeonXHTMLHiTemplate
 {
@@ -22,10 +22,10 @@ class CeonXHTMLHiTemplate
      * The XHTML source code for this location. Can be accessed and modified by external routines
      * directly!
      *
-     * @var     string
+     * @var string|false $xhtml_source
      * @access  public
      */
-    public $xhtml_source = '';
+    public string|false $xhtml_source = '';
 
     /**
      * Information about the browser being used (including its name and rendering capabilities).
@@ -44,11 +44,9 @@ class CeonXHTMLHiTemplate
      */
     public function __construct(string $file_name = '')
     {
-        if ($file_name != '') {
-            if (!$this->xhtml_source = @file_get_contents($file_name)) {
-                print "Couldn't open template file: " . $file_name;
+        if (($file_name !== '') && !$this->xhtml_source = @file_get_contents($file_name)) {
+            print "Couldn't open template file: " . $file_name;
 //throw new Exception("Couldn't open template file: " . $file_name);
-            }
         }
     }
 
@@ -59,7 +57,7 @@ class CeonXHTMLHiTemplate
      * @param  string  $source  The XHTML source for the template
      * @return  void
      */
-    public function setXHTMLSource($source): void
+    public function setXHTMLSource(string $source): void
     {
         $this->xhtml_source = $source;
     }
@@ -80,9 +78,9 @@ class CeonXHTMLHiTemplate
      *
      * @access  public
      * @param  object(Browser)   $browser   The browser object.
-     * @return  none
+     * @return  void
      */
-    function setBrowser($browser)
+    function setBrowser($browser): void
     {
         $this->_browser =& $browser;
     }
@@ -92,9 +90,9 @@ class CeonXHTMLHiTemplate
      *
      * @access  public
      * @param  string  $source  A reference to the source to add on to that of this instance.
-     * @return  none
+     * @return  void
      */
-    function appendSource(&$source)
+    public function appendSource(&$source): void
     {
 // Append source to this instance's source
         $this->xhtml_source .= $source;
@@ -105,24 +103,24 @@ class CeonXHTMLHiTemplate
      *
      * @access  public
      * @param  string  $variable_name  The name of the variable to be replaced.
-     * @param  string  $source  A reference to the source to replace the variable with.
+     * @param  string  $source  A reference to the source to replace the variable with. //TODO Sometimes it is an integer
      * @return  int   The number of times the variable was set in the source (or a rough
      *                    estimate of this value for PHP4).
      */
-    function setVariable($variable_name, $source)
+    public function setVariable(string $variable_name, $source): int
     {
         $set_count = 0;
         $method_set_count = 0;
 // Replace bracketed replacement tags (e.g. {ceon:content})
         $bracketed_tag = '{ceon:' . $variable_name . '}';
-            $this->xhtml_source = str_replace(
-                $bracketed_tag,
-                (string)$source,  //steve quickfix for error on unsubscribe, sometimes it is an integer: Argument #2 ($replace) must be of type array|string TODO investigate
-                //$source,
-                $this->xhtml_source,
-                $method_set_count
-            );
-            $set_count += $method_set_count;
+        $this->xhtml_source = str_replace(
+            $bracketed_tag,
+            (string)$source,  //steve quickfix for error on unsubscribe, sometimes it is an integer: Argument #2 ($replace) must be of type array|string TODO investigate
+            //$source,
+            $this->xhtml_source,
+            $method_set_count
+        );
+        $set_count += $method_set_count;
 
 // Enable <ceon:if blocks
         do {
@@ -141,7 +139,7 @@ class CeonXHTMLHiTemplate
             preg_match($pattern, $if_block, $match);
             $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '</ceon:if>'
-            $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+            $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
             $this->xhtml_source = str_replace($if_block, $if_block_enabled, $this->xhtml_source);
         } while (1);
@@ -163,7 +161,7 @@ class CeonXHTMLHiTemplate
             preg_match($pattern, $if_block, $match);
             $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '{/ceon:if}'
-            $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+            $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
             $this->xhtml_source = str_replace($if_block, $if_block_enabled, $this->xhtml_source);
         } while (1);
@@ -185,7 +183,7 @@ class CeonXHTMLHiTemplate
             preg_match($pattern, $if_block, $match);
             $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '{/ceon:if}'
-            $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+            $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
             $this->xhtml_source = str_replace($if_block, $if_block_enabled, $this->xhtml_source);
         } while (1);
@@ -208,7 +206,7 @@ class CeonXHTMLHiTemplate
                     $source,
                     $this->xhtml_source
                 );
-                $set_count += 1;
+                ++$set_count;
             }
         }
 // Replace ceon:variable inline type tags
@@ -230,7 +228,7 @@ class CeonXHTMLHiTemplate
                     $source,
                     $this->xhtml_source
                 );
-                $set_count += 1;
+                ++$set_count;
             }
         }
         return $set_count;
@@ -243,7 +241,7 @@ class CeonXHTMLHiTemplate
      * @access  public
      * @return  bool   The status of the extraction, boolean true for success, false on failure.
      */
-    function customiseForBrowser()
+    public function customiseForBrowser(): bool
     {
         if (empty($this->_browser)) {
 // Use current user's browser's settings
@@ -271,7 +269,7 @@ class CeonXHTMLHiTemplate
             preg_match($pattern, $if_block, $match);
             $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '</ceon:if>'
-            $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+            $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
             $this->xhtml_source = str_replace($if_block, $if_block_enabled, $this->xhtml_source);
         } while (1);
@@ -301,7 +299,7 @@ class CeonXHTMLHiTemplate
             preg_match($pattern, $if_block, $match);
             $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '</ceon:if>'
-            $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+            $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
             $this->xhtml_source = str_replace($if_block, $if_block_enabled, $this->xhtml_source);
         } while (1);
@@ -334,7 +332,7 @@ class CeonXHTMLHiTemplate
                 preg_match($pattern, $if_block, $match);
                 $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '</ceon:if>'
-                $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+                $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
                 $this->xhtml_source = str_replace(
                     $if_block,
@@ -374,7 +372,7 @@ class CeonXHTMLHiTemplate
                 preg_match($pattern, $if_block, $match);
                 $if_block_enabled = str_replace($match[0], '', $if_block);
 // Remove trailing '</ceon:if>'
-                $if_block_enabled = substr($if_block_enabled, 0, strlen($if_block_enabled) - 10);
+                $if_block_enabled = substr($if_block_enabled, 0, -10);
 // Finally, enable this if block
                 $this->xhtml_source = str_replace(
                     $if_block,
@@ -405,9 +403,9 @@ class CeonXHTMLHiTemplate
      * placements from the source.
      *
      * @access  public
-     * @return  none
+     * @return  void
      */
-    function cleanSource()
+    public function cleanSource(): void
     {
 // Clear ceon template definition tags from source
         do {
@@ -472,7 +470,7 @@ class CeonXHTMLHiTemplate
      * source.
      * @return  bool   The status of the extraction, Boolean true for success, false on failure.
      */
-    function extractTemplate($template_name)
+    public function extractTemplate(string $template_name): bool
     {
 // First off, extract the template from the source ///////
         $template_source = $this->extractElement(
@@ -501,14 +499,14 @@ class CeonXHTMLHiTemplate
      *                                                      found from the source or to replace
      *                                                      them with a ceon:variable tag with the
      *                                                      same name as the part.
-     * @return  mixed     The template parts found or boolean false on failure.
+     * @return    The template parts found or boolean false on failure.//TODO
      */
-    function extractTemplateParts($template = '', $wipe_template_parts_afterwards = true)
+    public function extractTemplateParts(string $template = '', bool $wipe_template_parts_afterwards = true)
     {
 // Variable holds the template parts extracted and a list of any parts which are embedded
 // inside other parts
         $template_parts = ['embedded_parts' => []];
-        if ($template == '') {
+        if ($template === '') {
 // Using source from this object instance
 // Get a reference to the template's source (for clarity)
             $template =& $this->getXHTMLSource();
@@ -532,12 +530,12 @@ class CeonXHTMLHiTemplate
 // Starting tag found so get this part's name
                 $part_name = '';
                 $current_source_pos = $part_start_tag_pos + 20; // 20 = strlen('<!-- ceon-begin-part')
-                while ($template[$current_source_pos] != '>') {
+                while ($template[$current_source_pos] !== '>') {
                     $part_name .= $template[$current_source_pos];
                     $current_source_pos++;
                 }
 // Now remove ending '--' from name
-                $part_name = substr($part_name, 0, strlen($part_name) - 2);
+                $part_name = substr($part_name, 0, -2);
 // Remove preceding/prevailing whitespace
                 $part_name = trim($part_name);
 // Advance pointer past matched '>'
@@ -558,14 +556,14 @@ class CeonXHTMLHiTemplate
                     );
 // Now examine this part for any further template parts
                     $sub_template_parts = $this->extractTemplateParts($template_parts[$part_name]);
-                    if ($sub_template_parts != false) {
+                    if ($sub_template_parts != false) { //todo
 // More template parts were found within the current part, add them to the
 // main array of template parts
                         foreach (
                             $sub_template_parts as $sub_template_part_name =>
                             $sub_template_part_source
                         ) {
-                            if ($sub_template_part_name != 'embedded_parts') {
+                            if ($sub_template_part_name !== 'embedded_parts') {
 // Pass down the template part (merge with current parts)
                                 $template_parts[$sub_template_part_name] =
                                     $sub_template_part_source;
@@ -675,7 +673,7 @@ class CeonXHTMLHiTemplate
      * @return  string|bool   The source of the element or false if not found.
      * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
      */
-    function extractElement($source, $start_pos, $tag_name, $attributes = '', $match_brackets = false)
+    public function extractElement(string $source, int $start_pos, string $tag_name, string $attributes = '', bool $match_brackets = false): bool|string
     {
 // Build the first test for the start tag
         if (!$match_brackets) {
@@ -736,4 +734,3 @@ class CeonXHTMLHiTemplate
     }
 
 }
-

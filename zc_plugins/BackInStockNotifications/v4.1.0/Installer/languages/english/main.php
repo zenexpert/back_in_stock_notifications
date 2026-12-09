@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 /**
  * Language defines for the Back In Stock Notifications ScriptedInstaller.
  * Auto-loaded by BasePluginInstaller::loadInstallerLanguageFile() as "main.php".

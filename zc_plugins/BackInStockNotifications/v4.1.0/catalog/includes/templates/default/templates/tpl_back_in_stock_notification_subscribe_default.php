@@ -10,26 +10,27 @@ declare(strict_types=1);
  * inc.html.back_in_stock_notifications.html parts file (parts
  * "BACK_IN_STOCK_NOTIFICATION_FORM", "..._ALREADY_SUBSCRIBED", "..._SUCCESS").
  *
+ * @package     ceon_back_in_stock_notifications
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
+ * @version     $Id: tpl_back_in_stock_notification_subscribe_default.php 2026-12-09 torvista
+ */
+/**
  * Variables supplied by /modules/pages/back_in_stock_notification_subscribe/header_php.php:
  *
- * @var bool   $build_form
- * @var bool   $already_subscribed
- * @var string $product_name
- * @var array  $form_errors
- * @var string $back_in_stock_notification_form_customer_name            pre-escaped
- * @var string $back_in_stock_notification_form_customer_email           pre-escaped
+ * @var bool $already_subscribed
+ * @var string $back_in_stock_notification_form_customer_name pre-escaped
+ * @var string $back_in_stock_notification_form_customer_email pre-escaped
  * @var string $back_in_stock_notification_form_customer_email_confirmation pre-escaped
+ * @var bool   $build_form
+ * @var array $form_errors
+ * @var string $product_name
  * @var string|null $success_message1
  * @var string|null $success_message2
  * @var string|null $unsubscribe_message
  *
- * @package     ceon_back_in_stock_notifications
- * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
- * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
- * @version     $Id: tpl_back_in_stock_notification_subscribe_default.php 2026-08-22 OldNGrey BMH Ver4.0
  */
 
-// Pre-escaped upstream by header_php.php
 $name_value = $back_in_stock_notification_form_customer_name ?? '';
 $email_value = $back_in_stock_notification_form_customer_email ?? '';
 $email_confirmation_value = $back_in_stock_notification_form_customer_email_confirmation ?? '';
@@ -55,8 +56,7 @@ if ($build_form) {
         'back_in_stock_notification',
         zen_href_link(
             FILENAME_BACK_IN_STOCK_NOTIFICATION_SUBSCRIBE,
-            zen_get_all_get_params(['number_of_uploads']),
-            $request_type
+            zen_get_all_get_params(['number_of_uploads'])
         ),
         'post'
     );
@@ -93,10 +93,8 @@ if ($build_form) {
         <br class="clearBoth"><p class="alert"><?= $form_errors['captcha'] ?></p>
 <?php }
 // Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
-if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIBE === 'true') {
+if (function_exists('recaptcha_get_html') && zen_config('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') === 'true') {
     echo recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
-} else {
-    echo '<!-- Google reCaptcha: not used/enabled -->';
 }
 ?>
     </fieldset>
@@ -112,8 +110,7 @@ if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIB
     // ----- Already subscribed message ------------------------------------
     $continue_button = '<a href="' . zen_href_link(
         zen_get_info_page((int)$_GET['products_id']),
-        zen_get_all_get_params(['number_of_uploads']),
-        $request_type
+        zen_get_all_get_params(['number_of_uploads'])
     ) . '">' . zen_image_button(BUTTON_IMAGE_CONTINUE, BUTTON_CONTINUE_ALT) . '</a>';
 ?>
     <h1><?= BACK_IN_STOCK_NOTIFICATION_ALREADY_SUBSCRIBED_TITLE ?></h1>
@@ -125,8 +122,7 @@ if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIB
     // ----- Success message -------------------------------------------------
     $continue_button = '<a href="' . zen_href_link(
         zen_get_info_page((int)$_GET['products_id']),
-        zen_get_all_get_params(['number_of_uploads']),
-        $request_type
+        zen_get_all_get_params(['number_of_uploads'])
     ) . '">' . zen_image_button(BUTTON_IMAGE_CONTINUE, BUTTON_CONTINUE_ALT) . '</a>';
 ?>
     <h1><?= BACK_IN_STOCK_NOTIFICATION_SUCCESS_TITLE ?></h1>

@@ -1,6 +1,7 @@
 Back In Stock Notifications - Changelog
 
 v4.1.0
+- 9/12/2026 IDE review: torvista
 - Version bump to 4.1.0
 - Remove runtime / in-page installer (class.CeonBISNInstallOrUpgrade.php) and admin auto-schema/config upgrades
 - Remove admin_page_reg auto-registration on every admin load; Catalog/Configuration menu pages are registered only by ScriptedInstaller

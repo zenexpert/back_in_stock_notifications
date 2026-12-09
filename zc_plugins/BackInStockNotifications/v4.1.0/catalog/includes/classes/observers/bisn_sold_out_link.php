@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * Observer to append the Ceon Back-In-Stock Notifications link to the sold-out
  * button and to place the subscribe form without replacing the active template.
@@ -15,9 +18,8 @@
  * swap $tpl_page_body to a forked tpl_product_info_display_BISN.php that breaks
  * on templates whose module paths differ.
  *
- * @version     $Id: bisn_sold_out_link.php 2026-12-06 ZenExpert v4.1.0
+ * @version     $Id: bisn_sold_out_link.php 2026-12-09 torvista
  */
-declare(strict_types=1);
 
 use Zencart\Traits\InteractsWithPlugins;
 
@@ -57,9 +59,9 @@ class zcObserverBisnSoldOutLink extends base
     /**
      * @param mixed $p2 sold-out button HTML (append only)
      */
-    protected function appendSoldOutLink(&$p2): void
+    protected function appendSoldOutLink(mixed &$p2): void
     {
-        if (!defined('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') || BACK_IN_STOCK_NOTIFICATIONS_ENABLED != 1) {
+        if (zen_config('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') !== '1') {
             return;
         }
 
@@ -83,7 +85,7 @@ class zcObserverBisnSoldOutLink extends base
         if ($this->formRendered) {
             return;
         }
-        if (!defined('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') || BACK_IN_STOCK_NOTIFICATIONS_ENABLED != 1) {
+        if (zen_config('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') !== '1') {
             return;
         }
         if (empty($GLOBALS['back_in_stock_notification_build_form'])) {

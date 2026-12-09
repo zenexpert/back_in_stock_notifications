@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Account Notifications Management Page.
  *
@@ -11,9 +12,12 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: header_php.php 2023-11-17 torvista
+ * @version     $Id: header_php.php 2026-12-09 torvista
  */
-
+/**
+ * @var breadcrumb $breadcrumb
+ * @var queryFactoryResult $db
+ */
 if (empty($_SESSION['customer_id'])) {
     $_SESSION['navigation']->set_snapshot();
 
@@ -91,11 +95,7 @@ $subscribed_notification_lists =
 // Check if the user has deselected any of their subscriptions
 if (isset($_POST['submit']) || isset($_POST['submit_x'])) {
     // Remove the user from the selected notification lists
-    $stay_subscribed_to = [];
-
-    if (isset($_POST['stay_subscribed_to'])) {
-        $stay_subscribed_to = $_POST['stay_subscribed_to'];
-    }
+    $stay_subscribed_to = $_POST['stay_subscribed_to'] ?? [];
 
     $number_of_subscriptions = count($subscribed_notification_lists);
 
@@ -106,7 +106,7 @@ if (isset($_POST['submit']) || isset($_POST['submit_x'])) {
 
         // User wants to be removed from a few lists, get information about the products
         for ($i = 0; $i < $number_of_subscriptions; $i++) {
-            if ( ! in_array($subscribed_notification_lists[$i]['id'], $stay_subscribed_to)) {
+            if (!in_array($subscribed_notification_lists[$i]['id'], $stay_subscribed_to)) {
                 $unsubscribe_from[] = [
                     'id' => $subscribed_notification_lists[$i]['id'],
                     'product_name' => $subscribed_notification_lists[$i]['product_name']

@@ -1,6 +1,27 @@
 <?php
+
+declare(strict_types=1);
+
+/**
+ * Ceon Back In Stock Notification
+ *
+ * @package     ceon_back_in_stock_notifications
+ * @author      Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
+ * @copyright   Copyright 2004-2012 Ceon
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
+ * @copyright   Portions Copyright 2003 osCommerce
+ * @link        https://www.ceon.net
+ * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
+ * @version     $Id: ceon_bis_form.php 2026-12-09 torvista
+ */
+/**
+ * @var queryFactoryResult $db
+ * @var array $p1
+ * @var string $p2
+ */
+
 // BEGIN CEON BACK IN STOCK NOTIFICATIONS 1 of 1
-        if (defined('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') && BACK_IN_STOCK_NOTIFICATIONS_ENABLED == 1) {
+        if (zen_config('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') === '1') {
           // Add a link, to the Back In Stock Notification form on the product info page for this
           // product
           $productid = $p1['products_id'];
@@ -44,34 +65,26 @@
                 BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_ALREADY_SUBSCRIBED;
             }
           }
-          if ($product_back_in_stock_notification_form_link == '') {
+          if ($product_back_in_stock_notification_form_link === '') {
             // Build link to form
-            if (BACK_IN_STOCK_REQUIRES_LOGIN != '1') {
-               $params = zen_get_all_get_params(array('sort', 'filter_id', 'alpha_filter'));
+            if (BACK_IN_STOCK_REQUIRES_LOGIN !== '1') {
+               $params = zen_get_all_get_params(['sort', 'filter_id', 'alpha_filter']);
 
-               if (strlen($params) > 0) {
-                 if (substr($params, -1) == '&') {
-                   $params = substr($params, 0, strlen($params) - 1);
-                 }
+               if ((strlen($params) > 0) && str_ends_with($params, '&')) {
+                 $params = substr($params, 0, -1);
                }
 
                //$params .= '&products_id=' . $product_id; // BMH
                $params .= '&products_id=' . $productid ;
 
-               /*
-               $product_back_in_stock_notification_form_link = sprintf(
-                 BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_FORM_LINK,
-                 zen_href_link(zen_get_info_page($product_id), $params, 'NONSSL') .
-                 '#back_in_stock_notification_form');
-                 */
                 $product_back_in_stock_notification_form_link = sprintf(
                  BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_FORM_LINK,
-                 zen_href_link(zen_get_info_page($p1['products_id']), $params, 'NONSSL') .
+                 zen_href_link(zen_get_info_page($p1['products_id']), $params) .
                  '#back_in_stock_notification_form');
           } else {
             $product_back_in_stock_notification_form_link =
               zen_href_link(FILENAME_BACK_IN_STOCK_NOTIFICATION_SUBSCRIBE,
-              'products_id='.(int) $_GET['products_id'], 'NONSSL');
+              'products_id='.(int) $_GET['products_id']);
           }
           //$return_button .= $product_back_in_stock_notification_form_link;
           $p2 .= $product_back_in_stock_notification_form_link;

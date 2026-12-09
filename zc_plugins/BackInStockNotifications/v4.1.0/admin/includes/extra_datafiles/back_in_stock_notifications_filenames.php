@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications File Name Definition.
  *
@@ -14,5 +16,3 @@
  */
 
 define('FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS', 'back_in_stock_notifications');
-
-?>
