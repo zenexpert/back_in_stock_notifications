@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Functions.
  *
@@ -14,7 +16,7 @@
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        http://dev.ceon.net/web/zen-cart/back-in-stock-notifications
  * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: back_in_stock_notifications_functions.php 937 2012-02-10 11:42:20Z conor $
+ * @version     $Id: back_in_stock_notifications_functions.php 09/12/2026 torvista
  */
 // BMH  2021-10-10  back in stock notifications line 271; change to include model
 //					quality group by in selects for MySQL 5.7;
@@ -29,20 +31,20 @@
  * notification lists for which the product is back in stock.
  *
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
- * @param   boolean   $test_mode   Flag to indicate if e-mails should actually be sent or just a
+ * @param   bool   $test_mode   Flag to indicate if e-mails should actually be sent or just a
  *                                 sample e-mail generated for the admin for test purposes.
  * @return  string    Information about the customers e-mailed (if any).
  */
 if (!defined('IS_ADMIN_FLAG')) {
     die('Illegal Access');
 }
-function sendBackInStockNotifications($test_mode = false)
+/**
+ * @param  bool  $test_mode
+ * @return string
+ */
+function sendBackInStockNotifications(bool $test_mode = false): string
 {
-	global $db, $messageStack;
-
-	if (ini_get('safe_mode') != 1) {
-		set_time_limit(0);
-	}
+	global $db;
 
 	// Get the list of unique e-mail addresses which are subscribed to list(s) for which the product
 	// is back in stock
@@ -69,7 +71,7 @@ function sendBackInStockNotifications($test_mode = false)
 
 	$email_addresses_result = $db->Execute($email_addresses_query_raw);
 
-	$email_addresses_notified = array();
+	$email_addresses_notified = [];
 
 	while (!$email_addresses_result->EOF) {
 		$customer_email_address = (!is_null($email_addresses_result->fields['email_address']) ?
@@ -123,15 +125,15 @@ function sendBackInStockNotifications($test_mode = false)
 
 			// Record the names of the products which have come back in stock since this user
 			// joined their back in stock notification list(s)
-			$products = array();
+			$products = [];
 
 			while (!$products_result->EOF) {
-				$products[] = array(
+				$products[] = [
 					'subscription_id' => $products_result->fields['id'],
 					'product_id' => $products_result->fields['product_id'],
 					'name' => $products_result->fields['products_name'],
                     'model' => $products_result->fields['products_model'] // BMH add model
-					);
+                ];
 
 				$product_type_result = $db->Execute("
 					SELECT
@@ -148,7 +150,7 @@ function sendBackInStockNotifications($test_mode = false)
 
 				if (!$product_type_result->EOF &&
 						!is_null($product_type_result->fields['type_handler']) &&
-						strlen($product_type_result->fields['type_handler']) > 0) {
+                    (string)$product_type_result->fields['type_handler'] !== '') {
 					$product_page = $product_type_result->fields['type_handler'] . '_info';
 				} else {
 					$product_page = 'product_info';
@@ -183,17 +185,17 @@ function sendBackInStockNotifications($test_mode = false)
 
 			$message_sent_or_skipped = true;
 
-			if (!$test_mode || sizeof($email_addresses_notified) < 1) {
+			if (!$test_mode || count($email_addresses_notified) < 1) {
 				$message_sent_or_skipped = sendBackInStockNotificationEmail(
 					$customer_name, $customer_email_address, $plain_text_msg, $html_msg,
-					(sizeof($products) > 1), $test_mode);
+					(count($products) > 1), $test_mode);
 			}
 
 			if ($message_sent_or_skipped) {
-				$email_addresses_notified[strtolower($customer_email_address)] = array(
+				$email_addresses_notified[strtolower($customer_email_address)] = [
 					'name' => $customer_name,
 					'products' => $products
-					);
+                ];
 			}
 		}
 
@@ -203,22 +205,22 @@ function sendBackInStockNotifications($test_mode = false)
 	// Build list of addresses and products notifications were sent for, as well as a list of IDs
 	// for the subscriptions (so they can be deleted)
 	$output = '';
-	$subscription_ids = array();
+	$subscription_ids = [];
 
-	$num_addresses_notified = sizeof($email_addresses_notified) ;
+	$num_addresses_notified = count($email_addresses_notified) ;
 
-	if ($num_addresses_notified == 0) {
+	if ($num_addresses_notified === 0) {
 		$output = '<p>' . TEXT_PREVIEW_OR_SEND_OUTPUT_TITLE_NONE . "</p>\n";
 	} else {
 		if ($test_mode) {
-			if ($num_addresses_notified == 1) {
+			if ($num_addresses_notified === 1) {
 				$output = '<p>' . TEXT_PREVIEW_OUTPUT_TITLE_SINGULAR . "</p>\n";
 			} else {
 				$output = '<p>' .
 					sprintf(TEXT_PREVIEW_OUTPUT_TITLE_PLURAL, $num_addresses_notified) . "</p>\n";
 			}
 		} else {
-			if ($num_addresses_notified == 1) {
+			if ($num_addresses_notified === 1) {
 				$output = '<p>' . TEXT_SEND_OUTPUT_TITLE_SINGULAR . "</p>\n";
 			} else {
 				$output = '<p>' .
@@ -271,9 +273,9 @@ function sendBackInStockNotifications($test_mode = false)
  * Expunges any notification subscriptions for products which no longer exist.
  *
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
- * @return  none
+ * @return  void
  */
-function expungeOutdatedSubscriptionsFromBackInStockNotificationsDB()
+function expungeOutdatedSubscriptionsFromBackInStockNotificationsDB(): void
 {
 	global $db, $messageStack;
 
@@ -305,23 +307,23 @@ function expungeOutdatedSubscriptionsFromBackInStockNotificationsDB()
  * Builds and sends an e-mail notifications to a user using the back in stock notification e-mail
  * template.
  *
- * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  * @param   string    $name             The name of the person being e-mailed.
- * @param   string    $email            The e-mail address of the person being e-mailed.
- * @param   string    $plain_text_msg   The plain text version of the product notifications message.
- * @param   string    $html_msg         The HTML version of the product notifications message.
- * @param   boolean   $more_than_one    Whether more than one product is being notified about.
- * @param   boolean   $test_mode        Whether the e-mail should simply be sent to the admin.
- * @return  boolean   Whether or not the e-mail was sent successfully.
+ * @param  string  $email            The e-mail address of the person being e-mailed.
+ * @param  string  $plain_text_msg   The plain text version of the product notifications message.
+ * @param  string  $html_msg         The HTML version of the product notifications message.
+ * @param  bool  $more_than_one    Whether more than one product is being notified about.
+ * @param  bool  $test_mode        Whether the e-mail should simply be sent to the admin.
+ * @return  bool   Whether the e-mail was sent successfully.
+ *@author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  */ // BMH declare email arrays
-function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_msg,
-	$more_than_one = false, $test_mode = false)
+function sendBackInStockNotificationEmail(string $name, string $email, string $plain_text_msg, string $html_msg,
+	bool $more_than_one = false, bool $test_mode = false): bool
 {
     global $plain_text_msg_parts ;
     global $html_msg_parts ;
 
 
-	global $messageStack, $ENABLE_SSL;
+	global $messageStack;
 
 	$plain_text_msg_parts['EMAIL_GREETING'] = sprintf(EMAIL_GREETING, $name);
 
@@ -342,21 +344,15 @@ function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_
 		$html_msg_parts['EMAIL_INTRO_2'] .= EMAIL_INTRO_PLURAL2;
 	}
 
-	$ssl_status = "NONSSL";
-
-	if ($ENABLE_SSL) {
-		$ssl_status = "SSL";
-	}
-
 	$plain_text_msg_parts['STORE_URL'] = HTTP_CATALOG_SERVER . DIR_WS_CATALOG;
 	$plain_text_msg_parts['STORE_ACCOUNT_URL'] =
-		zen_catalog_href_link(FILENAME_ACCOUNT, '', $ssl_status);
+		zen_catalog_href_link(FILENAME_ACCOUNT);
 	$plain_text_msg_parts['STORE_CONTACT_URL'] =
-		zen_catalog_href_link(FILENAME_CONTACT_US, '', 'NONSSL');
+		zen_catalog_href_link(FILENAME_CONTACT_US);
 
 	$html_msg_parts['STORE_URL'] = HTTP_CATALOG_SERVER . DIR_WS_CATALOG;
-	$html_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT, '', $ssl_status);
-	$html_msg_parts['STORE_CONTACT_URL'] = zen_catalog_href_link(FILENAME_CONTACT_US, '', 'NONSSL');
+	$html_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT);
+	$html_msg_parts['STORE_CONTACT_URL'] = zen_catalog_href_link(FILENAME_CONTACT_US);
 
 	if (!$more_than_one) {
 		$plain_text_msg_parts['PRODUCTS_DETAIL_TITLE'] = PRODUCTS_DETAIL_TITLE_SINGULAR;
@@ -369,7 +365,7 @@ function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_
 	$plain_text_msg_parts['PRODUCTS_DETAIL'] = $plain_text_msg;
 
 	$html_msg_parts['PRODUCTS_DETAIL'] =
-		'<table class="product-details" border="0" width="100%" cellspacing="0" cellpadding="2">' .
+		'<table class="product-details">' .
 		$html_msg . '</table>';
 
 	// Include disclaimer
@@ -388,7 +384,7 @@ function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_
 	}
 
 	// Create the text version of the e-mail for Zen Cart's e-mail functionality
-	$language_folder_path_part = (strtolower($_SESSION['languages_code']) == 'en') ? '' :
+	$language_folder_path_part = strtolower($_SESSION['languages_code']) === 'en' ? '' :
 		strtolower($_SESSION['languages_code']) . '/';
 
 	$template_file = DIR_FS_EMAIL_TEMPLATES . $language_folder_path_part .
@@ -397,21 +393,20 @@ function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_
 	if (file_exists($template_file)) {
 		// Use template file for current language
 		$text_msg_source = file_get_contents($template_file);
-	} else if ($language_folder_path_part != '') {
-		// Non-english language being used but no template file exist for it, fall back to the
+	} elseif ($language_folder_path_part !== '') {
+		// Non-english language being used but no template file exists for it, fall back to the
 		// default english template
 		$text_msg_source =  file_get_contents(str_replace($language_folder_path_part, '', $template_file));
-
 	}
 
 	foreach ($plain_text_msg_parts as $key => $value) {
-		$text_msg_source = str_replace('$' . $key, $value, $text_msg_source);
+		$text_msg_source = str_replace('$' . $key, $value, $text_msg_source);  //TODO ???
 	}
 
 	$error = zen_mail($name, $email, EMAIL_BACK_IN_STOCK_NOTIFICATIONS_SUBJECT . $test_mode_subj, $text_msg_source,
 		STORE_NAME, EMAIL_FROM, $html_msg_parts, 'back_in_stock_notification');
 
-	if ($error != '') {
+	if ($error !== '') {
 		$messageStack->add($error, 'back_in_stock_notifications');
 		return false;
 	}
@@ -431,12 +426,12 @@ function sendBackInStockNotificationEmail($name, $email, $plain_text_msg, $html_
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  * @author  RubikIntegration team @ RubikIntegration.com
  * @param   string    $name            The name of the product.
- * @param   integer   $id              The ID of the product.
- * @param   string    $model           The model /part number of the product // BMH
- * @param   integer   $products_type   The ID of the type for the product.
+ * @param  int  $id              The ID of the product.
+ * @param   string  $model  The model /part number of the product // BMH TODO ???
+ * @param   int   $products_type   The ID of the type for the product.
  * @return  string    The HTML link to the product's admin page.
  */ //BMH 20180722 add $model call with model replacing name
-function buildLinkToProductAdminPage($name, $id, $products_type)
+function buildLinkToProductAdminPage(string $name, int $id, $products_type): string
 {
 	global $zc_products;
 
@@ -444,15 +439,12 @@ function buildLinkToProductAdminPage($name, $id, $products_type)
 
 	$name_length = 55;
 
-	$new_name = '<a href="' . zen_href_link($type_admin_handler, 'pID=' . $id . '&product_type=' .
-		$products_type . '&action=new_product', 'NONSSL', true, true, false, false) . '" title="' .
+	$new_name = '<a href="' . zen_href_link($type_admin_handler, 'pID=' . $id . '&product_type=' . $products_type . '&action=new_product', add_session_id: true) . '" title="' .
 		htmlentities($name, ENT_COMPAT, CHARSET) . '" target="_blank">' .
 		htmlentities(substr($name, 0, $name_length), ENT_COMPAT, CHARSET) .
 		(strlen($name) > $name_length ? '...' : '') . '</a>';
-	$new_model = $new_name;
+	$new_model = $new_name; //TODO ???
 	return $new_name;
 }
 
 // }}}
-
-

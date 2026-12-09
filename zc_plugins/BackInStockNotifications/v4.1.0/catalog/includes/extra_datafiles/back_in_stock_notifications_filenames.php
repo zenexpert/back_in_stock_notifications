@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications File Name Definitions.
  *
@@ -16,5 +18,3 @@
 define('FILENAME_BACK_IN_STOCK_NOTIFICATION_SUBSCRIBE', 'back_in_stock_notification_subscribe');
 define('FILENAME_BACK_IN_STOCK_NOTIFICATION_UNSUBSCRIBE', 'back_in_stock_notification_unsubscribe');
 define('FILENAME_ACCOUNT_BACK_IN_STOCK_NOTIFICATIONS', 'account_back_in_stock_notifications');
-
-?>

@@ -20,9 +20,12 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: plugin_bisn_functions.php 2023-11-23 torvista
+ * @version     $Id: plugin_bisn_functions.php 2026-12-09 torvista
  */
 
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 /**
  * Sends (or pretends to send) e-mail notifications to all users subscribed to back in stock
  * notification lists for which the product is back in stock.
@@ -33,16 +36,9 @@ declare(strict_types=1);
  * @return  string    Information about the customers e-mailed (if any).
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  */
-if (!defined('IS_ADMIN_FLAG')) {
-    die('Illegal Access');
-}
-function sendBackInStockNotifications(int $languages_id, bool $test_mode = false, $delete_subscriptions = true): string
+function sendBackInStockNotifications(int $languages_id, bool $test_mode = false, bool $delete_subscriptions = true): string
 {
     global $db;
-
-    if (ini_get('safe_mode') != 1) {
-        set_time_limit(0);
-    }
 
     // Get the list of unique e-mail addresses which are subscribed to list(s) for which the product is back in stock
     $email_addresses_query_raw = '
@@ -150,7 +146,7 @@ function sendBackInStockNotifications(int $languages_id, bool $test_mode = false
 
                 if (!$product_type_result->EOF &&
                     !is_null($product_type_result->fields['type_handler']) &&
-                    strlen($product_type_result->fields['type_handler']) > 0) {
+                    (string)$product_type_result->fields['type_handler'] !== '') {
                     $product_page = $product_type_result->fields['type_handler'] . '_info';
                 } else {
                     $product_page = 'product_info';
@@ -174,7 +170,7 @@ function sendBackInStockNotifications(int $languages_id, bool $test_mode = false
             }
 
             // Remove last three newlines from end of plain text message
-            $plain_text_msg = substr($plain_text_msg, 0, strlen($plain_text_msg) - 3);
+            $plain_text_msg = substr($plain_text_msg, 0, -3);
 
             $message_sent_or_skipped = true;
 
@@ -193,25 +189,24 @@ function sendBackInStockNotifications(int $languages_id, bool $test_mode = false
 
     // Build list of addresses and products for which notifications were sent, as well as a list of IDs for the subscriptions (so they can be deleted)
 
-    $output = '';
     $subscription_ids = [];
 
     $num_addresses_notified = count($email_addresses_notified);
 
     $output = '<h4>' . zen_get_language_icon($languages_id) . ' ' . TEXT_LANGUAGE . ' ' . $languages_id . ' - ' . ucfirst(zen_get_language_name($languages_id)) . '</h4>';
 
-    if ($num_addresses_notified == 0) {
+    if ($num_addresses_notified === 0) {
         $output .= '<p>' . TEXT_PREVIEW_OR_SEND_OUTPUT_TITLE_NONE . "</p>\n";
     } else {
         if ($test_mode) {
-            if ($num_addresses_notified == 1) {
+            if ($num_addresses_notified === 1) {
                 $output .= '<p>' . TEXT_PREVIEW_OUTPUT_TITLE_SINGULAR . "</p>\n";
             } else {
                 $output .= '<p>' .
                     sprintf(TEXT_PREVIEW_OUTPUT_TITLE_PLURAL, $num_addresses_notified) . "</p>\n";
             }
         } else {
-            if ($num_addresses_notified == 1) {
+            if ($num_addresses_notified === 1) {
                 $output .= '<p>' . TEXT_SEND_OUTPUT_TITLE_SINGULAR . "</p>\n";
             } else {
                 $output .= '<p>' .
@@ -226,6 +221,7 @@ function sendBackInStockNotifications(int $languages_id, bool $test_mode = false
                 $email_address . '&gt;</dt>' . "\n";
 
             foreach ($info['products'] as $product) {
+                $product_page = empty($product_page) ? 'product_info' : $product_page;
                 $output .= "\t<dd>" . htmlentities($product['product_model'], ENT_COMPAT, CHARSET) . ' - ' . htmlentities($product['name'], ENT_COMPAT, CHARSET) .
                     '</dd>' . "\n";
                 $output .= "\t<dd>" . '<a href="' .
@@ -275,15 +271,15 @@ function expungeOutdatedSubscriptionsFromBackInStockNotificationsDB(): void
  * @param  string  $email  The e-mail address of the person being e-mailed.
  * @param  string  $plain_text_msg  The plain text version of the product notifications message.
  * @param  string  $html_msg  The HTML version of the product notifications message.
- * @param  int  $languages_id  Language id of the required email.
+ * @param  int  $languages_id  Language id of the required email. //TODO: not used
  * @param  bool  $more_than_one  Whether more than one product is being notified about.
  * @param  bool  $test_mode  Whether the e-mail should simply be sent to the admin.
- * @return  bool   Whether or not the e-mail was sent successfully.
+ * @return  bool   Whether the e-mail was sent successfully.
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  */
 function sendBackInStockNotificationEmail(string $name, string $email, string $plain_text_msg, string $html_msg, int $languages_id, bool $more_than_one = false, bool $test_mode = false): bool
 {
-    global $messageStack, $ENABLE_SSL;
+    global $messageStack;
 
     $plain_text_msg_parts['EMAIL_GREETING'] = sprintf(EMAIL_GREETING, $name);
 
@@ -306,18 +302,12 @@ function sendBackInStockNotificationEmail(string $name, string $email, string $p
         $html_msg_parts['EMAIL_INTRO_2'] .= EMAIL_INTRO_PLURAL2;
     }
 
-    $ssl_status = 'NONSSL';
-
-    if ($ENABLE_SSL) {
-        $ssl_status = 'SSL';
-    }
-
     $plain_text_msg_parts['STORE_URL'] = HTTP_CATALOG_SERVER . DIR_WS_CATALOG;
-    $plain_text_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT, '', $ssl_status);
+    $plain_text_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT);
     $plain_text_msg_parts['STORE_CONTACT_URL'] = zen_catalog_href_link(FILENAME_CONTACT_US);
 
     $html_msg_parts['STORE_URL'] = HTTP_CATALOG_SERVER . DIR_WS_CATALOG;
-    $html_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT, '', $ssl_status);
+    $html_msg_parts['STORE_ACCOUNT_URL'] = zen_catalog_href_link(FILENAME_ACCOUNT);
     $html_msg_parts['STORE_CONTACT_URL'] = zen_catalog_href_link(FILENAME_CONTACT_US);
 
     if (!$more_than_one) {
@@ -349,25 +339,25 @@ function sendBackInStockNotificationEmail(string $name, string $email, string $p
     }
 
     // Create the text version of the e-mail for Zen Cart's e-mail functionality
-    $language_folder_path_part = (strtolower($_SESSION['languages_code']) == 'en') ? '' : strtolower($_SESSION['languages_code']) . '/';
+    $language_folder_path_part = strtolower($_SESSION['languages_code']) === 'en' ? '' : strtolower($_SESSION['languages_code']) . '/';
 
     $template_file = DIR_FS_EMAIL_TEMPLATES . $language_folder_path_part . 'email_template_back_in_stock_notification.txt';
     if (file_exists($template_file)) {
         // Use template file for current language
         $text_msg_source = file_get_contents($template_file);
-    } elseif ($language_folder_path_part != '') {
+    } elseif ($language_folder_path_part !== '') {
         // Non-english language being used but no template file exist for it, fall back to the default english template
         $text_msg_source =
             file_get_contents(str_replace('email/' . $language_folder_path_part, 'email/', $template_file));//use email/ to target replacement accurately as .es/ was being removed from folder name with.es
     }
-
+    $text_msg_source = empty($text_msg_source) ? '' : $text_msg_source;
     foreach ($plain_text_msg_parts as $key => $value) {
         $text_msg_source = str_replace('$' . $key, $value, $text_msg_source);
     }
 
     $error = zen_mail($name, $email, EMAIL_BACK_IN_STOCK_NOTIFICATIONS_SUBJECT . $test_mode_subj, $text_msg_source, STORE_NAME, EMAIL_FROM, $html_msg_parts, 'back_in_stock_notification');
 
-    if ($error != '') {
+    if ($error !== '') {
         $messageStack->add($error, 'back_in_stock_notifications');
         // if offline/email sending fails/there is error, there is no listing of the emails to be sent when using the test mode. This allows that listing to be shown.
         if ($test_mode) {
@@ -409,7 +399,7 @@ function buildLinkToProductAdminPage(int $id, string $name, int $products_type, 
             false
         ) . '"
         title="' . TEXT_TITLE_EDIT_PRODUCT . '" target="_blank">' .
-        htmlentities(substr($name, 0, (int)$name_length), ENT_COMPAT, CHARSET) .
+        htmlentities(substr($name, 0, $name_length), ENT_COMPAT, CHARSET) .
         (strlen($name) > $name_length ? '...' : '') .
         ($attribute === '' ? '' : "<br>: <em><b>$attribute</b></em>") .
         '</a>';

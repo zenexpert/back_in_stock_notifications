@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Live email / confirm-email match check for Back In Stock Notification forms.
  *
@@ -11,6 +12,7 @@ declare(strict_types=1);
  * @package     ceon_back_in_stock_notifications
  * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
+ * @version     $Id: ceon_bis_form.php 2026-12-09 torvista
  */
 
 $bisn_mismatch_msg = defined('BACK_IN_STOCK_NOTIFICATION_FORM_ERROR_EMAIL_CONFIRMATION_DOESNT_MATCH')

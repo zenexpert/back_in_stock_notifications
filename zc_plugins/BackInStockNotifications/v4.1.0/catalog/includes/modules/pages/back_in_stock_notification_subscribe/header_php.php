@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notification Subscription page.
  *
@@ -13,16 +14,15 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: header_php.php 12 Nov 2025 torvista
- * @version     $Id: header_php.php 2026-08-20 OldNGrey BMH  Ver 3.5
+ * @version     $Id: header_php.php 2026-12-09 torvista
  */
-// BMH 2026-08-20 ln24 null coalescing customer_id; globals
-
-/**phpStorm inspections
- * @var queryFactory $db
- * @var sniffer $sniffer
+/**
  * @var breadcrumb $breadcrumb
+ * @var queryFactoryResult $db
+ * @var messageStack $messageStack
+ * @var sniffer $sniffer
  */
+
 global $zco_notifier;       // BMH
 
 if ((BACK_IN_STOCK_REQUIRES_LOGIN === '1') && !($_SESSION['customer_id'] ?? '')) {  // BMH
@@ -34,6 +34,7 @@ if ((BACK_IN_STOCK_REQUIRES_LOGIN === '1') && !($_SESSION['customer_id'] ?? ''))
 /**
  * Load in the language file
  */
+//todo: needed?
 require(DIR_FS_CATALOG . DIR_WS_MODULES . 'require_languages.php');
 
 $breadcrumb->add(BACK_IN_STOCK_NOTIFICATION_NAVBAR_TITLE);
@@ -82,7 +83,8 @@ if (isset($_POST['posmProductNameExtra'])) {
     $posmProductNameExtra = '';
 }
 //steve expand name for notifications and for passing to new form displayed on this page if validation failed.
-$product_name = $product_model . ' - ' . $product_name . ($posmProductNameExtra === '' ? '' : " ($posmProductNameExtra)");
+//todo review
+    $product_name = $product_model . ' - ' . $product_name . ($posmProductNameExtra === '' ? '' : " ($posmProductNameExtra)");
 
 // Check if the form has been submitted
 $form_errors = [];
@@ -459,6 +461,8 @@ function get_customer_email_from_id($cid): string
 {
     global $db;
     $query = $db->Execute("SELECT customers_email_address FROM " . TABLE_CUSTOMERS . " WHERE customers_id = " . (int)$cid);
-    if ($query->EOF) return '';
+    if ($query->EOF) {
+        return '';
+    }
     return $query->fields['customers_email_address'];
 }

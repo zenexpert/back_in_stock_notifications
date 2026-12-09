@@ -9,22 +9,22 @@ declare(strict_types=1);
  * the former CeonXHTMLHiTemplate placeholder engine and its
  * inc.html.back_in_stock_notifications.html parts file (parts
  * "ACCOUNT_BACK_IN_STOCK_NOTIFICATIONS", "..._TABLE", "..._ITEM1/ITEM2").
- *
- * Variables supplied by /modules/pages/account_back_in_stock_notifications/header_php.php:
- *
- * @var string|null $intro1
- * @var string|null $intro_none_selected
- * @var string|null $intro_success
- * @var string|null $intro_unsubscribed_products
- * @var string|null $intro_instructions
- * @var array  $subscribed_notification_lists
- *
+
  * @package     ceon_back_in_stock_notifications
  * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
  * @version     $Id: tpl_account_back_in_stock_notifications_default.php 2026-12-09 torvista
  */
-
+/**
+ * Variables supplied by /modules/pages/account_back_in_stock_notifications/header_php.php:
+ *
+ * @var string|null $intro1
+ * @var string|null $intro_instructions
+ * @var string|null $intro_none_selected
+ * @var string|null $intro_success
+ * @var string|null $intro_unsubscribed_products
+ * @var array  $subscribed_notification_lists
+ */
 ?>
 <div class="centerColumn">
 
@@ -80,7 +80,7 @@ if (count($subscribed_notification_lists) === 0) {
         $date_subscribed = zen_date_long($subscription['date']);
 ?>
             <tr>
-                <td class="<?= $class ?>"><input type="checkbox" name="stay_subscribed_to[]" value="<?= (int)$subscription['id'] ?>" checked="checked"></td>
+                <td class="<?= $class //todo add label ?>"><input type="checkbox" name="stay_subscribed_to[]" value="<?= (int)$subscription['id'] ?>" checked="checked"></td>
                 <td class="<?= $class ?>"><a href="<?= $product_link ?>" target="_blank"><?= $product_display_name ?></a></td>
                 <td class="<?= $class ?>"><?= $date_subscribed ?></td>
             </tr>

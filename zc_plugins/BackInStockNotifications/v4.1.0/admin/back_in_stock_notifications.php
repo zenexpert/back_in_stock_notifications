@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: back_in_stock_notifications.php Dec 6 2026 ZenExpert
+ * @version     $Id: back_in_stock_notifications.php 2026-12-09 torvista
  */
 
 //todo: striped table css, change CEON css/ids/classes -> ZC standard
@@ -148,7 +148,7 @@ switch ($option) {
             // splitPageResults modifies query and creates $num_rows
             $products_split = new splitPageResults(
                 $_GET['page'],
-                MAX_DISPLAY_SEARCH_RESULTS_REPORTS, $products_query_raw, $num_rows
+                (int)zen_config('MAX_DISPLAY_SEARCH_RESULTS_REPORTS'), $products_query_raw, $num_rows
             );
             $product_subscriptions_info = $db->Execute($products_query_raw);
         } else {
@@ -242,7 +242,7 @@ switch ($option) {
             // splitPageResults modifies query and creates $num_rows
             $subscriptions_split = new splitPageResults(
                 $_GET['page'],
-                MAX_DISPLAY_SEARCH_RESULTS_REPORTS,
+                (int)zen_config('MAX_DISPLAY_SEARCH_RESULTS_REPORTS'),
                 $subscriptions_query_raw,
                 $num_rows
             );
@@ -276,505 +276,510 @@ switch ($option) {
 }
 
 ?>
-<!doctype html>
-<html <?= HTML_PARAMS; ?>>
-<head>
+    <!doctype html>
+    <html <?= HTML_PARAMS ?>>
+    <head>
+        <?php
+        require DIR_WS_INCLUDES . 'admin_html_head.php'; ?>
+    </head>
+    <body>
+    <!-- header //-->
     <?php
-    require DIR_WS_INCLUDES . 'admin_html_head.php'; ?>
-</head>
-<body>
-<!-- header //-->
-<?php
-require(DIR_WS_INCLUDES . 'header.php'); ?>
-<!-- header_eof //-->
+    require(DIR_WS_INCLUDES . 'header.php'); ?>
+    <!-- header_eof //-->
 
-<!-- body //-->
-<div id="ceon-bisn-wrapper">
-    <h1 id="ceon-bisn-page-heading"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE; ?></h1>
-    <?= (!$delete_customer_subscriptions ? TEXT_DEBUG_NO_DELETE_SUBSCRIPTIONS : ''); ?>
+    <!-- body //-->
+    <div id="ceon-bisn-wrapper">
+        <h1 id="ceon-bisn-page-heading"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE ?></h1>
+        <?= (!$delete_customer_subscriptions ? TEXT_DEBUG_NO_DELETE_SUBSCRIPTIONS : '') ?>
 
-    <fieldset class="DoubleSpaceBelow" id="bisn-cron-panel" style="margin:1em 0;padding:0.75em 1em;">
-        <legend><?= TEXT_BISN_CRON_HEADING ?></legend>
-<?php
-$bisnCronEnabled = defined('BISN_CRON_ENABLED') && (string)BISN_CRON_ENABLED === '1';
-$bisnCronKey = defined('BISN_CRON_KEY') ? (string)BISN_CRON_KEY : '';
-if (!$bisnCronEnabled || $bisnCronKey === '') {
-    echo '<p>' . TEXT_BISN_CRON_DISABLED . '</p>';
-} else {
-    $bisnCronUrl = rtrim(HTTP_CATALOG_SERVER . DIR_WS_CATALOG, '/') . '/bisn_cron.php?key=' . rawurlencode($bisnCronKey);
-    $bisnCronCli = 'php ' . DIR_FS_CATALOG . 'bisn_cron.php key=' . escapeshellarg($bisnCronKey);
-    $maxRun = defined('BISN_CRON_MAX_PER_RUN') ? (int)BISN_CRON_MAX_PER_RUN : 25;
-    $maxHour = defined('BISN_CRON_MAX_PER_HOUR') ? (int)BISN_CRON_MAX_PER_HOUR : 100;
-    $minInterval = defined('BISN_CRON_MIN_INTERVAL') ? (int)BISN_CRON_MIN_INTERVAL : 300;
-    $delayMs = defined('BISN_CRON_DELAY_MS') ? (int)BISN_CRON_DELAY_MS : 100;
-    ?>
-        <p><?= TEXT_BISN_CRON_INTRO ?></p>
-        <p><?= sprintf(TEXT_BISN_CRON_LIMITS, (string)$maxRun, (string)$maxHour, (string)$minInterval, (string)$delayMs) ?></p>
-        <p><strong><?= TEXT_BISN_CRON_URL_LABEL ?>:</strong><br>
-            <code><?= zen_output_string_protected($bisnCronUrl) ?></code></p>
-        <p><strong><?= TEXT_BISN_CRON_WGET_LABEL ?>:</strong><br>
-            <code>wget --quiet --output-document=/dev/null '<?= zen_output_string_protected($bisnCronUrl) ?>'</code></p>
-        <p><strong><?= TEXT_BISN_CRON_CLI_LABEL ?>:</strong><br>
-            <code><?= zen_output_string_protected($bisnCronCli) ?></code></p>
-        <p><?= TEXT_BISN_CRON_NOTE ?></p>
-<?php
-}
-?>
-    </fieldset>
-    <ul id="ceon-panels-menu">
-        <li id="transaction-action-tab" class="CeonPanelTabSelected">
-            <a href="#"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE; ?></a>
-        </li>
-    </ul>
-    <div id="ceon-panels-wrapper">
-        <fieldset id="main-panel" class="CeonPanel">
-            <legend class="DisplayNone"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE; ?></legend>
-            <!-- body_text //-->
-            <div id="actionSelector">
-                <?= zen_draw_form('back_in_stock_notifications', FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, '#ceon-panels-wrapper', 'get') . zen_hide_session_id(); ?>
-                <fieldset class="DoubleSpaceBelow">
-                    <legend><?= TEXT_ACTION_TO_PERFORM; ?></legend>
-                    <input type="hidden" name="action" value="send">
-                    <?php //todo change GO button to red for sending emails ?>
-                    <?= zen_draw_pull_down_menu('option', $bisn_options, $option); ?>
-                    <button class="btn btn-help btn-sm" type="submit" title="<?= TEXT_SUBMIT_GO; ?>"> <?= TEXT_SUBMIT_GO; ?></button>
-                </fieldset>
-                <?= '</form>'; ?>
-            </div>
+        <fieldset class="DoubleSpaceBelow" id="bisn-cron-panel" style="margin:1em 0;padding:0.75em 1em;">
+            <legend><?= TEXT_BISN_CRON_HEADING ?></legend>
             <?php
-            if ($option === 1 || $option === 2) {
-                if ($option === 1) {
-                    $use_model = checkForModel($product_subscriptions_info); ?>
-                    <div><?= TEXT_NOTE_OPTION_1; ?></div>
-                    <?php
-                    $count_text = TEXT_DISPLAY_NUMBER_OF_PRODUCTS;
-                }
-                if ($option === 2) {
-                    $use_model = checkForModel($subscriptions_info); ?>
-                    <div><?= TEXT_NOTE_OPTION_2; ?></div>
-                    <?php
-                    $count_text = TEXT_DISPLAY_NUMBER_OF_BACK_IN_STOCK_NOTIFICATIONS;
-                }
-
-                // Build the listings page count and page links code
-                if (isset($products_split)) {
-                    $split_object = $products_split;
-                } elseif (isset($subscriptions_split)) {
-                    $split_object = $subscriptions_split;
-                }
-
-                if (isset($_GET['page']) && (int)$_GET['page'] !== -1) {
-
-                    // Page is to be split according to the maximum rows per page
-                    $pagination_columns = '<table style="width:100%">' .
-                        '<tr><td class="BISNPageCount">' .
-                        $split_object->display_count(
-                            $num_rows,
-                            MAX_DISPLAY_SEARCH_RESULTS_REPORTS,
-                            $_GET['page'],
-                            $count_text
-                        ) . '</td>' . "\n";
-
-                    $pagination_columns .= '<td class="BISNPageLinks">' .
-                        $split_object->display_links(
-                            $num_rows,
-                            MAX_DISPLAY_SEARCH_RESULTS_REPORTS,
-                            MAX_DISPLAY_PAGE_LINKS,
-                            $_GET['page'],
-                            zen_get_all_get_params(['page', 'action'])
-                        );
-                    // . '#bisnSubscriptionsPanel' not possible to add the target id to the dropdown page selects: a "&" is prefixed, the "#" is encoded as %23 and "=" is appended
-
-                    $pagination_columns .= ' [<a href="' . zen_href_link(
-                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                            zen_get_all_get_params(['page', 'action']) . 'page=-1' . '#bisnSubscriptionsPanel'
-                        ) . '">' . TEXT_SHOW_ALL .
-                        '</a>]' . '</td>' . "\n";
-
-                    $pagination_columns .= '</tr></table>' . "\n";
-                } else {
-                    // page=-1: show all/no Paged Listing selected
-                    // ALL results are shown: the maximum rows per page setting is ignored
-                    $pagination_columns = '<table style="width:100%">' .
-                        '<tr><td class="BISNPageCount">' .
-                        sprintf($count_text, 1, $num_rows, $num_rows) . '</td>' . "\n";
-
-                    // create Link to a Paged Listing
-                    $pagination_columns .= '<td class="BISNPageLinks">' .
-                        '<a href="' . zen_href_link(
-                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                            zen_get_all_get_params(['page', 'action']) . 'page=1' . '#bisnSubscriptionsPanel'
-                        ) . '">' .
-                        TEXT_DISPLAY_BY_PAGE . '</a>' . '</td>' . "\n";
-
-                    $pagination_columns .= '</tr></table>' . "\n";
-                }
-            }
-
-            if ($option === 1) {
+            $bisnCronEnabled = defined('BISN_CRON_ENABLED') && (string)BISN_CRON_ENABLED === '1';
+            $bisnCronKey = defined('BISN_CRON_KEY') ? (string)BISN_CRON_KEY : '';
+            if (!$bisnCronEnabled || $bisnCronKey === '') {
+                echo '<p>' . TEXT_BISN_CRON_DISABLED . '</p>';
+            } else {
+                $bisnCronUrl = rtrim(HTTP_CATALOG_SERVER . DIR_WS_CATALOG, '/') . '/bisn_cron.php?key=' . rawurlencode($bisnCronKey);
+                $bisnCronCli = 'php ' . DIR_FS_CATALOG . 'bisn_cron.php key=' . escapeshellarg($bisnCronKey);
+                $maxRun = defined('BISN_CRON_MAX_PER_RUN') ? (int)BISN_CRON_MAX_PER_RUN : 25;
+                $maxHour = defined('BISN_CRON_MAX_PER_HOUR') ? (int)BISN_CRON_MAX_PER_HOUR : 100;
+                $minInterval = defined('BISN_CRON_MIN_INTERVAL') ? (int)BISN_CRON_MIN_INTERVAL : 300;
+                $delayMs = defined('BISN_CRON_DELAY_MS') ? (int)BISN_CRON_DELAY_MS : 100;
                 ?>
-                <fieldset id="bisnSubscriptionsPanel" class="NoMarginBottom">
-                    <legend><?= TEXT_PRODUCTS_WITH_SUBSCRIPTIONS; ?></legend>
-                    <div class="BISNPaginationWrapper"><?= $pagination_columns; ?></div>
-                    <table id="bisnTableProductSubscriptions" class="table table-striped table-hover">
-                        <thead>
-                        <tr>
-                            <?php
-                            if ($use_model) {
-                                if ($sort_column === 'model') {
-                                    echo '<th>' . TABLE_HEADING_MODEL . '</th>';
-                                } else {
-                                    echo '<th class="ClickToSort"><a href="' .
-                                        zen_href_link(
-                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                            zen_get_all_get_params(['sort', 'action']) . 'sort=model' . '#bisnTableProductSubscriptions'
-                                        ) .
-                                        '" title="' . TEXT_SORT_BY_PRODUCT_MODEL . '">' .
-                                        TABLE_HEADING_MODEL . '</a></th>';
-                                }
-                            }
-                            if ($sort_column === 'product') {
-                                echo '<th>' . TABLE_HEADING_PRODUCT . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=product' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_PRODUCT_NAME . '">' .
-                                    TABLE_HEADING_PRODUCT . '</a></th>';
-                            }
-
-                            if ($sort_column === 'category') {
-                                echo '<th>' . TABLE_HEADING_PRODUCT_CATEGORY . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=category' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_PRODUCT_CATEGORY . '">' .
-                                    TABLE_HEADING_PRODUCT_CATEGORY . '</a></th>';
-                            }
-                            if ($sort_column === 'subscribers') {
-                                echo '<th class="center">' . TABLE_HEADING_NUM_SUBSCRIBERS . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort center"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=subscribers' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_NUM_SUBSCRIBERS . '">' .
-                                    TABLE_HEADING_NUM_SUBSCRIBERS . '</a></th>';
-                            }
-
-                            if ($sort_column === 'stock') {
-                                echo '<th class="center">' . TABLE_HEADING_CURRENT_STOCK . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort center"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=stock' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_CURRENT_STOCK . '">' .
-                                    TABLE_HEADING_CURRENT_STOCK . '</a></th>';
-                            }
-                            echo '<th class="center">' . TABLE_HEADING_DELETE_SUBSCRIPTIONS . '</th>';
-                            ?>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php
-                        foreach ($product_subscriptions_info as $product_subscription_info) {
-                            $product_null = $product_subscription_info['products_name'] === null;
-                            if ($product_null) {
-                                $product_subscription_info['products_model'] = '';
-                                $product_subscription_info['products_name'] = sprintf(TEXT_PRODUCT_ID_NOT_FOUND, (int)$product_subscription_info['product_id']);
-                                $product_subscription_info['categories_id'] = '';
-                            }
-                            ?>
-                            <tr class="dataTableRow">
-                                <?php
-                                if ($use_model) {
-                                    echo '<td class="dataTableContent text-nowrap">';
-                                    if (!$product_null) { ?>
-                                        <a href="<?= zen_catalog_href_link(FILENAME_PRODUCT_INFO, 'cPath=' . zen_get_product_path($product_subscription_info['product_id']) . '&products_id=' . $product_subscription_info['product_id']); ?>" target="_blank"
-                                           title="<?= TEXT_TITLE_VIEW_PRODUCT; ?>"><?= $product_subscription_info['products_model']; ?></a>
-                                        <?php
-                                    }
-                                    echo '</td>';
-                                } ?>
-                                <td class="dataTableContent">
-                                    <?php
-                                    if (!$product_null) {
-                                        echo buildLinkToProductAdminPage(
-                                            (int)$product_subscription_info['product_id'],
-                                            $product_subscription_info['products_name'],
-                                            (int)$product_subscription_info['products_type']
-                                        );
-                                    } else {
-                                        echo $product_subscription_info['products_name'];
-                                    }
-                                    ?>
-                                </td>
-                                <td class="dataTableContent small">
-                                    <?php
-                                    if (!$product_null) { ?>
-                                        <a href="category_product_listing.php?cPath=<?= zen_get_product_path($product_subscription_info['product_id']); ?>" title="<?= TEXT_TITLE_GOTO_CATEGORY; ?>"><?= zen_output_generated_category_path($product_subscription_info['categories_id']); ?></a>
-                                        <?php
-                                    } ?>
-                                </td>
-                                <td class="dataTableContent center">
-                                    <?= $product_subscription_info['num_subscribers']; ?>
-                                </td>
-                                <td class="dataTableContent center">
-                                    <?= $product_subscription_info['current_stock']; ?>
-                                </td>
-                                <td class="dataTableContent center">
-                                    <?php
-                                    echo zen_draw_form('delete_product_subscriptions_' . $product_subscription_info['product_id'], FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, 'option=1&action=delete' . (!empty($_GET['sort']) ? '&sort=' . $_GET['sort'] : ''));
-                                    echo zen_draw_hidden_field('delete', $product_subscription_info['product_id']);
-                                    $product_model_name = ($use_model ? $product_subscription_info['products_model'] . ' - ' : '') . htmlentities($product_subscription_info['products_name']);
-                                    ?>
-                                    <button class="btn btn-danger btn-sm" type="submit"
-                                            title="<?= sprintf(TEXT_TITLE_DELETE_ALL, $product_model_name); ?>"
-                                            onclick="return confirm('<?= sprintf(TEXT_DELETE_ALL_SUBSCRIPTIONS_CONFIRM, "\\n" . $product_model_name); ?>');">
-                                        <?= ICON_DELETE; ?>
-                                    </button>
-                                    <?= '</form>'; ?>
-                                </td>
-                            </tr>
-                            <?php
-                        }
-                        ?>
-                        </tbody>
-                    </table>
-                    <div class="BISNPaginationWrapper"><?= $pagination_columns; ?></div>
-                </fieldset>
-                <?php
-            } elseif ($option === 2) {
-                ?>
-                <fieldset class="NoMarginBottom">
-                    <legend><?= TEXT_ALL_SUBSCRIPTIONS; ?></legend>
-                    <div class="BISNPaginationWrapper"><?= $pagination_columns; ?></div>
-                    <table>
-                        <tr>
-                            <?php
-                            if ($use_model) {
-                                if ($sort_column === 'model') {
-                                    echo '<th>' . TABLE_HEADING_MODEL . '</th>';
-                                } else {
-                                    echo '<th class="ClickToSort"><a href="' .
-                                        zen_href_link(
-                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                            zen_get_all_get_params(['sort', 'action']) . 'sort=model' . '#bisnTableProductSubscriptions'
-                                        ) .
-                                        '" title="' . TEXT_SORT_BY_PRODUCT_MODEL . '">' .
-                                        TABLE_HEADING_MODEL . '</a></th>';
-                                }
-                            }
-
-                            if ($sort_column === 'product') {
-                                echo '<th>' . TABLE_HEADING_PRODUCT . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=product' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_PRODUCT_NAME . '">' .
-                                    TABLE_HEADING_PRODUCT . '</a></th>';
-                            }
-
-                            if ($sort_column === 'stock') {
-                                echo '<th class="center">' . TABLE_HEADING_CURRENT_STOCK . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort center"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=stock' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_CURRENT_STOCK . '">' .
-                                    TABLE_HEADING_CURRENT_STOCK . '</a></th>';
-                            }
-
-                            if ($sort_column === 'date') {
-                                echo '<th class="center">' . TABLE_HEADING_DATE_SUBSCRIBED . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort center"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=date' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_DATE_SUBSCRIBED . '">' .
-                                    TABLE_HEADING_DATE_SUBSCRIBED . '</a></th>';
-                            }
-
-                            if ($sort_column === 'customer_name') {
-                                echo '<th>' . TEXT_CUSTOMER . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=customer_name' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_CUSTOMER_NAME . '">' .
-                                    TEXT_CUSTOMER . '</a></th>';
-                            }
-
-                            if ($sort_column === 'customer_email') {
-                                echo '<th>' . TEXT_EMAIL . '</th>';
-                            } else {
-                                echo '<th class="ClickToSort"><a href="' .
-                                    zen_href_link(
-                                        FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
-                                        zen_get_all_get_params(['sort', 'action']) . 'sort=customer_email' . '#bisnTableProductSubscriptions'
-                                    ) .
-                                    '" title="' . TEXT_SORT_BY_CUSTOMER_EMAIL . '">' .
-                                    TEXT_EMAIL . '</a></th>';
-                            }
-
-                            if ($use_langs) {
-                                if ($sort_column === 'languages_id') { ?>
-                                    <th class="center"><?= TABLE_HEADING_CUSTOMER_LANGUAGES_ID; ?></th>
-                                    <?php
-                                } else { ?>
-                                    <th class="ClickToSort center">
-                                        <a href="<?= zen_href_link(FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, zen_get_all_get_params(['sort', 'action']) . 'sort=languages_id'); ?>"
-                                           title="<?= TEXT_SORT_BY_LANGUAGE_ID; ?>"><?= TABLE_HEADING_CUSTOMER_LANGUAGES_ID; ?></a>
-                                    </th>
-                                    <?php
-                                }
-                            } ?>
-                            <th class="center"><?= TABLE_HEADING_DELETE_SUBSCRIPTIONS; ?></th>
-                        </tr>
-                        <?php
-                        foreach ($subscriptions_info as $subscription_info) {
-                            //skip deleted products: is already highlighted on the first entry into BISN admin page, should be deleted there
-                            if ($subscription_info['products_name'] === null) {
-                                continue;
-                            }
-                            ?>
-                            <tr class="dataTableRow">
-                                <?php
-                                if ($use_model) {
-                                    ?>
-                                    <td class="dataTableContent">
-                                        <a href="<?= zen_catalog_href_link(FILENAME_PRODUCT_INFO, 'cPath=' . zen_get_product_path($subscription_info['product_id']) . '&products_id=' . $subscription_info['product_id']); ?>"
-                                           target="_blank"
-                                           title="<?= TEXT_TITLE_VIEW_PRODUCT; ?>"><?= $subscription_info['products_model']; ?></a>
-                                    </td>
-                                <?php } ?>
-                                <td class="dataTableContent">
-                                    <?= buildLinkToProductAdminPage(
-                                        (int)$subscription_info['product_id'],
-                                        $subscription_info['products_name'],
-                                        (int)$subscription_info['products_type']
-                                    ); ?>
-                                </td>
-                                <td class="dataTableContent center">
-                                    <?= zen_get_products_stock((int)$subscription_info['product_id']); ?>
-                                </td>
-                                <td class="dataTableContent center">
-                                    <?= zen_date_short($subscription_info['date_subscribed']); ?>
-                                </td>
-                                <td class="dataTableContent">
-                                    <?php
-                                    if ($subscription_info['customer_id'] !== null) {
-                                        $is_customer = true;
-                                        $customer_name = $subscription_info['customers_firstname'] . ' ' . $subscription_info['customers_lastname'];
-                                        echo '<a href="' . zen_href_link(FILENAME_CUSTOMERS, 'search=' . $subscription_info['customers_email_address']) . '" target="blank" title="' . TEXT_TITLE_VIEW_CUSTOMER . '">' . $customer_name . '</a>';
-                                    } else {
-                                        $is_customer = false;
-                                        $customer_name = $subscription_info['name'];
-                                        echo $customer_name;
-                                    } ?>
-                                </td>
-                                <td class="dataTableContent">
-                                    <?php
-                                    $customer_email_address =
-                                        ($subscription_info['email_address'] ?? $subscription_info['customers_email_address']);
-
-                                    if ($is_customer) {
-                                        $customer_email_address_link = zen_href_link(FILENAME_MAIL, 'origin=back_in_stock_notificationsp&amp;mode=NONSSL&customer=' . $customer_email_address . '&amp;cID=' . $subscription_info['customer_id'], 'NONSSL');
-                                    } else {
-                                        $customer_email_address_link = 'mailto:' . $customer_email_address;
-                                    } ?>
-                                    <a href="<?= $customer_email_address_link; ?>" title="<?= TEXT_TITLE_SEND_EMAIL; ?>" target="_blank"><?= $customer_email_address; ?></a>
-                                </td>
-                                <?php if ($use_langs) { ?>
-                                    <td class="dataTableContent center smallText">
-                                        <?= zen_get_language_icon($subscription_info['languages_id']) . '<br>' .
-                                        ucfirst(
-                                            zen_get_language_name($subscription_info['languages_id']) .
-                                            ' (' . $subscription_info['languages_id'] . ')'
-                                        ); ?>
-                                    </td>
-                                <?php } ?>
-                                <td class="dataTableContent center">
-                                    <?php
-                                    echo zen_draw_form('delete_customer_subscription_' . $subscription_info['id'], FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, 'option=2&action=delete' . (!empty($_GET['sort']) ? '&sort=' . $_GET['sort'] : ''));
-                                    echo zen_draw_hidden_field('delete', $subscription_info['id']);
-                                    $customer_name_email = $customer_name . ' (' . $customer_email_address . ')';
-                                    ?>
-                                    <button class="btn btn-danger btn-sm" type="submit"
-                                            title="<?= ICON_DELETE; ?>"
-                                            onclick="return confirm('<?= sprintf(TEXT_DELETE_SUBSCRIPTION_CONFIRM, $customer_name_email); ?>');">
-                                        <?= ICON_DELETE; ?>
-                                    </button>
-                                    <?= '</form>'; ?>
-                                </td>
-                            </tr>
-                            <?php
-                        }
-                        ?>
-                    </table>
-                    <div class="BISNPaginationWrapper"><?= $pagination_columns; ?></div>
-                </fieldset>
-                <?php
-            } elseif ($option === 3 || $option === 4) {
-                ?>
-                <fieldset>
-                    <legend><?= TEXT_SEND_OUTPUT_TITLE; ?></legend>
-                    <?php
-
-                    if ($option === 3) {
-                        echo '<div>' . sprintf(TEXT_NOTE_OPTION_3, (BISN_TEST_EMAIL_TO === '' ? EMAIL_FROM : BISN_TEST_EMAIL_TO)) . ($use_langs ? TEXT_NOTE_OPTION_3_LANGS : '') . '</div>';
-                    }
-                    if ($option === 4) {
-                        echo '<div>' . TEXT_NOTE_OPTION_4 . ($use_langs ? TEXT_NOTE_OPTION_4_LANGS : '') . '</div>';
-                    }
-                    if (defined('CEON_URI_MAPPING_ENABLED') && CEON_URI_MAPPING_ENABLED === '1') {
-                        echo '<p>' . TEXT_NOTE_URI_MAPPING . '</p>';
-                    }
-                    ?>
-                    <?php
-                    if (!empty($send_output)) {
-                        foreach ($send_output as $key => $lang) {
-                            print $lang;
-                        }
-                    }
-                    ?>
-                </fieldset>
+                <p><?= TEXT_BISN_CRON_INTRO ?></p>
+                <p><?= sprintf(TEXT_BISN_CRON_LIMITS, (string)$maxRun, (string)$maxHour, (string)$minInterval, (string)$delayMs) ?></p>
+                <p><strong><?= TEXT_BISN_CRON_URL_LABEL ?>:</strong><br>
+                    <code><?= zen_output_string_protected($bisnCronUrl) ?></code></p>
+                <p><strong><?= TEXT_BISN_CRON_WGET_LABEL ?>:</strong><br>
+                    <code>wget --quiet --output-document=/dev/null '<?= zen_output_string_protected($bisnCronUrl) ?>'</code></p>
+                <p><strong><?= TEXT_BISN_CRON_CLI_LABEL ?>:</strong><br>
+                    <code><?= zen_output_string_protected($bisnCronCli) ?></code></p>
+                <p><?= TEXT_BISN_CRON_NOTE ?></p>
                 <?php
             }
             ?>
         </fieldset>
-    </div>
-    <div id="ceon-footer">
-        <p><a href="https://www.ceon.net" target="_blank"><img src="<?= DIR_WS_CATALOG . str_replace('\\', '/', substr(__DIR__, strlen(DIR_FS_CATALOG))) . '/images/ceon-button-logo.png' ?>" alt="Ceon" id="ceon-button-logo"/></a>Module &copy; Copyright 2004-2012</p>
-        <p id="version-info">Module Version: <?= CEON_BACK_IN_STOCK_NOTIFICATIONS_VERSION; ?></p>
-    </div>
-</div>
-<!-- body_eof //-->
+        <ul id="ceon-panels-menu">
+            <li id="transaction-action-tab" class="CeonPanelTabSelected">
+                <a href="#"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE ?></a>
+            </li>
+        </ul>
+        <div id="ceon-panels-wrapper">
+            <fieldset id="main-panel" class="CeonPanel">
+                <legend class="DisplayNone"><?= BACK_IN_STOCK_NOTIFICATIONS_HEADING_TITLE ?></legend>
+                <!-- body_text //-->
+                <div id="actionSelector">
+                    <?= zen_draw_form('back_in_stock_notifications', FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, '#ceon-panels-wrapper', 'get') . zen_hide_session_id() ?>
+                    <fieldset class="DoubleSpaceBelow">
+                        <legend><?= TEXT_ACTION_TO_PERFORM ?></legend>
+                        <input type="hidden" name="action" value="send">
+                        <?php
+                        //todo change GO button to red for sending emails ?>
+                        <?= zen_draw_pull_down_menu('option', $bisn_options, $option) ?>
+                        <button class="btn btn-help btn-sm" type="submit" title="<?= TEXT_SUBMIT_GO ?>"> <?= TEXT_SUBMIT_GO ?></button>
+                    </fieldset>
+                    <?= '</form>' ?>
+                </div>
+                <?php
+                if ($option === 1 || $option === 2) {
+                    if ($option === 1) {
+                        $use_model = checkForModel($product_subscriptions_info); ?>
+                        <div><?= TEXT_NOTE_OPTION_1 ?></div>
+                        <?php
+                        $count_text = TEXT_DISPLAY_NUMBER_OF_PRODUCTS;
+                    }
+                    if ($option === 2) {
+                        $use_model = checkForModel($subscriptions_info); ?>
+                        <div><?= TEXT_NOTE_OPTION_2 ?></div>
+                        <?php
+                        $count_text = TEXT_DISPLAY_NUMBER_OF_BACK_IN_STOCK_NOTIFICATIONS;
+                    }
 
-<!-- footer //-->
-<div class="footer-area">
-    <?php
-    require(DIR_WS_INCLUDES . 'footer.php'); ?>
-</div>
-<!-- footer_eof //-->
-</body>
-</html>
+                    // Build the listings page count and page links code
+                    if (isset($products_split)) {
+                        $split_object = $products_split;
+                    } elseif (isset($subscriptions_split)) {
+                        $split_object = $subscriptions_split;
+                    }
+
+                    if (isset($_GET['page']) && (int)$_GET['page'] !== -1) {
+                        // Page is to be split according to the maximum rows per page
+                        $pagination_columns = '<table style="width:100%;">' .
+                            '<tr><td class="BISNPageCount">' .
+                            $split_object->display_count(
+                                $num_rows,
+                                MAX_DISPLAY_SEARCH_RESULTS_REPORTS,
+                                $_GET['page'],
+                                $count_text
+                            ) . '</td>' . "\n";
+
+                        $pagination_columns .= '<td class="BISNPageLinks">' .
+                            $split_object->display_links(
+                                $num_rows,
+                                (int)zen_config('MAX_DISPLAY_SEARCH_RESULTS_REPORTS'),
+                                (int)zen_config('MAX_DISPLAY_PAGE_LINKS'),
+                                $_GET['page'],
+                                zen_get_all_get_params(['page', 'action'])
+                            );
+                        // . '#bisnSubscriptionsPanel' not possible to add the target id to the dropdown page selects: a "&" is prefixed, the "#" is encoded as %23 and "=" is appended
+
+                        $pagination_columns .= ' [<a href="' . zen_href_link(
+                                FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                zen_get_all_get_params(['page', 'action']) . 'page=-1' . '#bisnSubscriptionsPanel'
+                            ) . '">' . TEXT_SHOW_ALL .
+                            '</a>]' . '</td>' . "\n";
+
+                        $pagination_columns .= '</tr></table>' . "\n";
+                    } else {
+                        // page=-1: show all/no Paged Listing selected
+                        // ALL results are shown: the maximum rows per page setting is ignored
+                        $pagination_columns = '<table style="width:100%;">' .
+                            '<tr><td class="BISNPageCount">' .
+                            sprintf($count_text, 1, $num_rows, $num_rows) . '</td>' . "\n";
+
+                        // create Link to a Paged Listing
+                        $pagination_columns .= '<td class="BISNPageLinks">' .
+                            '<a href="' . zen_href_link(
+                                FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                zen_get_all_get_params(['page', 'action']) . 'page=1' . '#bisnSubscriptionsPanel'
+                            ) . '">' .
+                            TEXT_DISPLAY_BY_PAGE . '</a>' . '</td>' . "\n";
+
+                        $pagination_columns .= '</tr></table>' . "\n";
+                    }
+                }
+
+                if ($option === 1) {
+                    ?>
+                    <fieldset id="bisnSubscriptionsPanel" class="NoMarginBottom">
+                        <legend><?= TEXT_PRODUCTS_WITH_SUBSCRIPTIONS ?></legend>
+                        <div class="BISNPaginationWrapper"><?= $pagination_columns ?></div>
+                        <table id="bisnTableProductSubscriptions" class="table table-striped table-hover">
+                            <thead>
+                            <tr>
+                                <?php
+                                if ($use_model) {
+                                    if ($sort_column === 'model') {
+                                        echo '<th>' . TABLE_HEADING_MODEL . '</th>';
+                                    } else {
+                                        echo '<th class="ClickToSort"><a href="' .
+                                            zen_href_link(
+                                                FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                                zen_get_all_get_params(['sort', 'action']) . 'sort=model' . '#bisnTableProductSubscriptions'
+                                            ) .
+                                            '" title="' . TEXT_SORT_BY_PRODUCT_MODEL . '">' .
+                                            TABLE_HEADING_MODEL . '</a></th>';
+                                    }
+                                }
+                                if ($sort_column === 'product') {
+                                    echo '<th>' . TABLE_HEADING_PRODUCT . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=product' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_PRODUCT_NAME . '">' .
+                                        TABLE_HEADING_PRODUCT . '</a></th>';
+                                }
+
+                                if ($sort_column === 'category') {
+                                    echo '<th>' . TABLE_HEADING_PRODUCT_CATEGORY . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=category' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_PRODUCT_CATEGORY . '">' .
+                                        TABLE_HEADING_PRODUCT_CATEGORY . '</a></th>';
+                                }
+                                if ($sort_column === 'subscribers') {
+                                    echo '<th class="center">' . TABLE_HEADING_NUM_SUBSCRIBERS . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort center"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=subscribers' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_NUM_SUBSCRIBERS . '">' .
+                                        TABLE_HEADING_NUM_SUBSCRIBERS . '</a></th>';
+                                }
+
+                                if ($sort_column === 'stock') {
+                                    echo '<th class="center">' . TABLE_HEADING_CURRENT_STOCK . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort center"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=stock' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_CURRENT_STOCK . '">' .
+                                        TABLE_HEADING_CURRENT_STOCK . '</a></th>';
+                                }
+                                echo '<th class="center">' . TABLE_HEADING_DELETE_SUBSCRIPTIONS . '</th>';
+                                ?>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <?php
+                            foreach ($product_subscriptions_info as $product_subscription_info) {
+                                $product_null = $product_subscription_info['products_name'] === null;
+                                if ($product_null) {
+                                    $product_subscription_info['products_model'] = '';
+                                    $product_subscription_info['products_name'] = sprintf(TEXT_PRODUCT_ID_NOT_FOUND, (int)$product_subscription_info['product_id']);
+                                    $product_subscription_info['categories_id'] = '';
+                                }
+                                ?>
+                                <tr class="dataTableRow">
+                                    <?php
+                                    if ($use_model) {
+                                        echo '<td class="dataTableContent text-nowrap">';
+                                        if (!$product_null) { ?>
+                                            <a href="<?= zen_catalog_href_link(FILENAME_PRODUCT_INFO, 'cPath=' . zen_get_product_path($product_subscription_info['product_id']) . '&products_id=' . $product_subscription_info['product_id']) ?>" target="_blank"
+                                               title="<?= TEXT_TITLE_VIEW_PRODUCT ?>"><?= $product_subscription_info['products_model'] ?></a>
+                                            <?php
+                                        }
+                                        echo '</td>';
+                                    } ?>
+                                    <td class="dataTableContent">
+                                        <?php
+                                        if (!$product_null) {
+                                            echo buildLinkToProductAdminPage(
+                                                (int)$product_subscription_info['product_id'],
+                                                $product_subscription_info['products_name'],
+                                                (int)$product_subscription_info['products_type']
+                                            );
+                                        } else {
+                                            echo $product_subscription_info['products_name'];
+                                        }
+                                        ?>
+                                    </td>
+                                    <td class="dataTableContent small">
+                                        <?php
+                                        if (!$product_null) { ?>
+                                            <a href="<?= zen_href_link(FILENAME_CATEGORY_PRODUCT_LISTING, 'cPath=' . zen_get_product_path($product_subscription_info['product_id'])) ?>" title="<?= TEXT_TITLE_GOTO_CATEGORY ?>"><?= zen_output_generated_category_path(
+                                                    $product_subscription_info['categories_id']
+                                                ) ?></a>
+                                            <?php
+                                        } ?>
+                                    </td>
+                                    <td class="dataTableContent center">
+                                        <?= $product_subscription_info['num_subscribers'] ?>
+                                    </td>
+                                    <td class="dataTableContent center">
+                                        <?= $product_subscription_info['current_stock'] ?>
+                                    </td>
+                                    <td class="dataTableContent center">
+                                        <?php
+                                        echo zen_draw_form('delete_product_subscriptions_' . $product_subscription_info['product_id'], FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, 'option=1&action=delete' . (!empty($_GET['sort']) ? '&sort=' . $_GET['sort'] : ''));
+                                        echo zen_draw_hidden_field('delete', $product_subscription_info['product_id']);
+                                        $product_model_name = ($use_model ? $product_subscription_info['products_model'] . ' - ' : '') . htmlentities($product_subscription_info['products_name']);
+                                        ?>
+                                        <button class="btn btn-danger btn-sm" type="submit"
+                                                title="<?= sprintf(TEXT_TITLE_DELETE_ALL, $product_model_name) ?>"
+                                                onclick="return confirm('<?= sprintf(TEXT_DELETE_ALL_SUBSCRIPTIONS_CONFIRM, "\\n" . $product_model_name) ?>');">
+                                            <?= ICON_DELETE ?>
+                                        </button>
+                                        <?= '</form>' ?>
+                                    </td>
+                                </tr>
+                                <?php
+                            }
+                            ?>
+                            </tbody>
+                        </table>
+                        <div class="BISNPaginationWrapper"><?= $pagination_columns ?></div>
+                    </fieldset>
+                    <?php
+                } elseif ($option === 2) {
+                    ?>
+                    <fieldset class="NoMarginBottom">
+                        <legend><?= TEXT_ALL_SUBSCRIPTIONS ?></legend>
+                        <div class="BISNPaginationWrapper"><?= $pagination_columns ?></div>
+                        <table>
+                            <tr>
+                                <?php
+                                if ($use_model) {
+                                    if ($sort_column === 'model') {
+                                        echo '<th>' . TABLE_HEADING_MODEL . '</th>';
+                                    } else {
+                                        echo '<th class="ClickToSort"><a href="' .
+                                            zen_href_link(
+                                                FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                                zen_get_all_get_params(['sort', 'action']) . 'sort=model' . '#bisnTableProductSubscriptions'
+                                            ) .
+                                            '" title="' . TEXT_SORT_BY_PRODUCT_MODEL . '">' .
+                                            TABLE_HEADING_MODEL . '</a></th>';
+                                    }
+                                }
+
+                                if ($sort_column === 'product') {
+                                    echo '<th>' . TABLE_HEADING_PRODUCT . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=product' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_PRODUCT_NAME . '">' .
+                                        TABLE_HEADING_PRODUCT . '</a></th>';
+                                }
+
+                                if ($sort_column === 'stock') {
+                                    echo '<th class="center">' . TABLE_HEADING_CURRENT_STOCK . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort center"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=stock' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_CURRENT_STOCK . '">' .
+                                        TABLE_HEADING_CURRENT_STOCK . '</a></th>';
+                                }
+
+                                if ($sort_column === 'date') {
+                                    echo '<th class="center">' . TABLE_HEADING_DATE_SUBSCRIBED . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort center"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=date' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_DATE_SUBSCRIBED . '">' .
+                                        TABLE_HEADING_DATE_SUBSCRIBED . '</a></th>';
+                                }
+
+                                if ($sort_column === 'customer_name') {
+                                    echo '<th>' . TEXT_CUSTOMER . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=customer_name' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_CUSTOMER_NAME . '">' .
+                                        TEXT_CUSTOMER . '</a></th>';
+                                }
+
+                                if ($sort_column === 'customer_email') {
+                                    echo '<th>' . TEXT_EMAIL . '</th>';
+                                } else {
+                                    echo '<th class="ClickToSort"><a href="' .
+                                        zen_href_link(
+                                            FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS,
+                                            zen_get_all_get_params(['sort', 'action']) . 'sort=customer_email' . '#bisnTableProductSubscriptions'
+                                        ) .
+                                        '" title="' . TEXT_SORT_BY_CUSTOMER_EMAIL . '">' .
+                                        TEXT_EMAIL . '</a></th>';
+                                }
+
+                                if ($use_langs) {
+                                    if ($sort_column === 'languages_id') { ?>
+                                        <th class="center"><?= TABLE_HEADING_CUSTOMER_LANGUAGES_ID ?></th>
+                                        <?php
+                                    } else { ?>
+                                        <th class="ClickToSort center">
+                                            <a href="<?= zen_href_link(FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, zen_get_all_get_params(['sort', 'action']) . 'sort=languages_id') ?>"
+                                               title="<?= TEXT_SORT_BY_LANGUAGE_ID ?>"><?= TABLE_HEADING_CUSTOMER_LANGUAGES_ID ?></a>
+                                        </th>
+                                        <?php
+                                    }
+                                } ?>
+                                <th class="center"><?= TABLE_HEADING_DELETE_SUBSCRIPTIONS ?></th>
+                            </tr>
+                            <?php
+                            foreach ($subscriptions_info as $subscription_info) {
+                                //skip deleted products: is already highlighted on the first entry into BISN admin page, should be deleted there
+                                if ($subscription_info['products_name'] === null) {
+                                    continue;
+                                }
+                                ?>
+                                <tr class="dataTableRow">
+                                    <?php
+                                    if ($use_model) {
+                                        ?>
+                                        <td class="dataTableContent">
+                                            <a href="<?= zen_catalog_href_link(FILENAME_PRODUCT_INFO, 'cPath=' . zen_get_product_path($subscription_info['product_id']) . '&products_id=' . $subscription_info['product_id']) ?>"
+                                               target="_blank"
+                                               title="<?= TEXT_TITLE_VIEW_PRODUCT ?>"><?= $subscription_info['products_model'] ?></a>
+                                        </td>
+                                    <?php
+                                    } ?>
+                                    <td class="dataTableContent">
+                                        <?= buildLinkToProductAdminPage(
+                                            (int)$subscription_info['product_id'],
+                                            $subscription_info['products_name'],
+                                            (int)$subscription_info['products_type']
+                                        ) ?>
+                                    </td>
+                                    <td class="dataTableContent center">
+                                        <?= zen_get_products_stock((int)$subscription_info['product_id']) ?>
+                                    </td>
+                                    <td class="dataTableContent center">
+                                        <?= zen_date_short($subscription_info['date_subscribed']) ?>
+                                    </td>
+                                    <td class="dataTableContent">
+                                        <?php
+                                        if ($subscription_info['customer_id'] !== null) {
+                                            $is_customer = true;
+                                            $customer_name = $subscription_info['customers_firstname'] . ' ' . $subscription_info['customers_lastname'];
+                                            echo '<a href="' . zen_href_link(FILENAME_CUSTOMERS, 'search=' . $subscription_info['customers_email_address']) . '" target="blank" title="' . TEXT_TITLE_VIEW_CUSTOMER . '">' . $customer_name . '</a>';
+                                        } else {
+                                            $is_customer = false;
+                                            $customer_name = $subscription_info['name'];
+                                            echo $customer_name;
+                                        } ?>
+                                    </td>
+                                    <td class="dataTableContent">
+                                        <?php
+                                        $customer_email_address =
+                                            ($subscription_info['email_address'] ?? $subscription_info['customers_email_address']);
+
+                                        if ($is_customer) {
+                                            $customer_email_address_link = zen_href_link(FILENAME_MAIL, 'origin=back_in_stock_notificationsp&amp;mode=NONSSL&customer=' . $customer_email_address . '&amp;cID=' . $subscription_info['customer_id'], 'NONSSL');
+                                        } else {
+                                            $customer_email_address_link = 'mailto:' . $customer_email_address;
+                                        } ?>
+                                        <a href="<?= $customer_email_address_link ?>" title="<?= TEXT_TITLE_SEND_EMAIL ?>" target="_blank"><?= $customer_email_address ?></a>
+                                    </td>
+                                    <?php
+                                    if ($use_langs) { ?>
+                                        <td class="dataTableContent center smallText">
+                                            <?= zen_get_language_icon($subscription_info['languages_id']) . '<br>' .
+                                            ucfirst(
+                                                zen_get_language_name($subscription_info['languages_id']) .
+                                                ' (' . $subscription_info['languages_id'] . ')'
+                                            ) ?>
+                                        </td>
+                                    <?php
+                                    } ?>
+                                    <td class="dataTableContent center">
+                                        <?php
+                                        echo zen_draw_form('delete_customer_subscription_' . $subscription_info['id'], FILENAME_CEON_BACK_IN_STOCK_NOTIFICATIONS, 'option=2&action=delete' . (!empty($_GET['sort']) ? '&sort=' . $_GET['sort'] : ''));
+                                        echo zen_draw_hidden_field('delete', $subscription_info['id']);
+                                        $customer_name_email = $customer_name . ' (' . $customer_email_address . ')';
+                                        ?>
+                                        <button class="btn btn-danger btn-sm" type="submit"
+                                                title="<?= ICON_DELETE ?>"
+                                                onclick="return confirm('<?= sprintf(TEXT_DELETE_SUBSCRIPTION_CONFIRM, $customer_name_email) ?>');">
+                                            <?= ICON_DELETE ?>
+                                        </button>
+                                        <?= '</form>' ?>
+                                    </td>
+                                </tr>
+                                <?php
+                            }
+                            ?>
+                        </table>
+                        <div class="BISNPaginationWrapper"><?= $pagination_columns ?></div>
+                    </fieldset>
+                    <?php
+                } elseif ($option === 3 || $option === 4) {
+                    ?>
+                    <fieldset>
+                        <legend><?= TEXT_SEND_OUTPUT_TITLE ?></legend>
+                        <?php
+
+                        if ($option === 3) {
+                            echo '<div>' . sprintf(TEXT_NOTE_OPTION_3, (BISN_TEST_EMAIL_TO === '' ? EMAIL_FROM : BISN_TEST_EMAIL_TO)) . ($use_langs ? TEXT_NOTE_OPTION_3_LANGS : '') . '</div>';
+                        }
+                        if ($option === 4) {
+                            echo '<div>' . TEXT_NOTE_OPTION_4 . ($use_langs ? TEXT_NOTE_OPTION_4_LANGS : '') . '</div>';
+                        }
+                        if (defined('CEON_URI_MAPPING_ENABLED') && CEON_URI_MAPPING_ENABLED === '1') {
+                            echo '<p>' . TEXT_NOTE_URI_MAPPING . '</p>';
+                        }
+                        ?>
+                        <?php
+                        if (!empty($send_output)) {
+                            foreach ($send_output as $key => $lang) {
+                                print $lang;
+                            }
+                        }
+                        ?>
+                    </fieldset>
+                    <?php
+                }
+                ?>
+            </fieldset>
+        </div>
+        <div id="ceon-footer">
+            <p><a href="https://www.ceon.net" target="_blank"><img src="<?= DIR_WS_CATALOG . str_replace('\\', '/', substr(__DIR__, strlen(DIR_FS_CATALOG))) . '/images/ceon-button-logo.png' ?>" alt="Ceon" id="ceon-button-logo"/></a>Module &copy; Copyright 2004-2012</p>
+            <p id="version-info">Module Version: <?= CEON_BACK_IN_STOCK_NOTIFICATIONS_VERSION ?></p>
+        </div>
+    </div>
+    <!-- body_eof //-->
+
+    <!-- footer //-->
+    <div class="footer-area">
+        <?php
+        require DIR_WS_INCLUDES . 'footer.php'; ?>
+    </div>
+    <!-- footer_eof //-->
+    </body>
+    </html>
 <?php
-require(DIR_WS_INCLUDES . 'application_bottom.php'); ?>
+require DIR_WS_INCLUDES . 'application_bottom.php';

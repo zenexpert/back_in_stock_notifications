@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Back In Stock Notifications subscribe form, rendered on the product info page.
  *
@@ -12,22 +13,22 @@ declare(strict_types=1);
  * Markup (ids/classes/anchor) is preserved so existing CSS and the
  * #back_in_stock_notification_form anchor keep working.
  *
- * Included from zcObserverBisnSoldOutLink on NOTIFY_MAIN_TEMPLATE_VARS_END_*;
- * all variables below arrive from global / method scope:
- *
- * @var bool   $back_in_stock_notification_build_form
- * @var string $products_name
- * @var string $request_type
- * @var string $back_in_stock_notification_form_customer_name            pre-escaped
- * @var string $back_in_stock_notification_form_customer_email           pre-escaped
- * @var string $back_in_stock_notification_form_customer_email_confirmation pre-escaped
- *
  * @package     ceon_back_in_stock_notifications
  * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
  * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
- * @version     $Id: plugin_bisn_product_info_subscribe_form.php 2026-08-22 OldNGrey BMH Ver4.0
+ * @version     $Id: plugin_bisn_product_info_subscribe_form.php 2026-012-09 torvista
  */
-
+/**
+ *  Included from zcObserverBisnSoldOutLink on NOTIFY_MAIN_TEMPLATE_VARS_END_*;
+ *  all variables below arrive from global / method scope:
+ *
+ * @var bool $back_in_stock_notification_build_form
+ * @var string $products_name
+ * @var string $request_type
+ * @var string $back_in_stock_notification_form_customer_name pre-escaped
+ * @var string $back_in_stock_notification_form_customer_email pre-escaped
+ * @var string $back_in_stock_notification_form_customer_email_confirmation pre-escaped
+ */
 if (empty($back_in_stock_notification_build_form)) {
     return;
 }
@@ -73,7 +74,7 @@ echo zen_draw_form(
 
 <?php
 // Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
-if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIBE === 'true') {
+if (function_exists('recaptcha_get_html') && zen_config('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') === 'true') {
     echo recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
 } else {
     echo '<!-- Google reCaptcha: not used/enabled -->';

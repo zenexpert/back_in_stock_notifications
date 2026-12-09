@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Admin Language Definitions.
  *
@@ -11,7 +13,7 @@
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        http://dev.ceon.net/web/zen-cart/back-in-stock-notifications
  * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: back_in_stock_notifications.php 2022-10-14 BMH $
+ * @version     $Id: back_in_stock_notifications.php 2026-12-09 torvista
  */
 // BMH 2022-10-14
 
@@ -74,7 +76,7 @@ $define = [
     'EMAIL_GV_CLOSURE' => 'Sincerely,' . "\n\n" . STORE_OWNER . "\nStore Owner\n\n". '<a href="' . HTTP_SERVER . DIR_WS_CATALOG . '">'.HTTP_SERVER . DIR_WS_CATALOG ."</a>\n\n",
     'EMAIL_DISCLAIMER_NEW_CUSTOMER' => 'This restock request(s) was submitted to us by you or by one of our users. If you did not submit a request(s), or feel that you have received this email in error, please send an email to %s ',
 
-    'TEXT_PLEASE_WAIT' => 'Please wait .. sending emails ..<br /><br />Please do not interrupt this process!',
+    'TEXT_PLEASE_WAIT' => 'Please wait...sending emails...<br><br>Please do not interrupt this process!',
     'TEXT_FINISHED_SENDING_EMAILS' => 'Finished sending e-mails!',
 
     'TEXT_AFTER_EMAIL_INSTRUCTIONS' => '<p>%s emails sent!</p><p>The email addresses which were subscribed to be notified when this product was back in stock <strong>have now been deleted</strong> from the Back In Stock Notification List for this product!</p>',
@@ -114,9 +116,7 @@ $define = [
     'TEXT_DELETE_ALL_SUBSCRIPTIONS_CONFIRM' => 'Are you sure you want to delete ALL the subscription(s) for: %s?' ,
     'TEXT_DELETE_SUBSCRIPTION_CONFIRM' => 'Are you sure you want to delete this subscription for: %s?' ,
     'TEXT_DEBUG_NO_DELETE_SUBSCRIPTIONS' => '<p class="messageStackError">$delete_customer_subscriptions = false (for repeat testing): Email notifications WILL be sent to the subscribers (unless overridden) but their subscriptions will NOT be deleted</p><br>' ,
-    'ERROR_TEST_MODE' => 'In Test Mode - showing emails to be sent although there are sending errors',  //shown in message stack when there are sending errors. Emails to be sent should not be listed due to the sending errors but I decided to allow the listing in test mode to permit offline development.
+    'ERROR_TEST_MODE' => 'In Test Mode - showing emails to be sent although there are sending errors',  //shown in message stack when there are sending errors. Emails to be sent should not be listed due to the sending errors, but I decided to allow the listing in test mode to permit offline development.
 
     ];
 return $define;
-
-?>

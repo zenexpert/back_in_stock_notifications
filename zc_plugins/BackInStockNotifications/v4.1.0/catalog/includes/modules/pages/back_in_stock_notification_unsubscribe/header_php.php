@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications Unsubscription page.
  *
@@ -13,13 +14,16 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: header_php.php 2023-11-17 torvista
- * @version     $Id: header_php.php 2026-08-20 OldNGrey BMH  Ver 3.5; global
+ * @version     $Id: header_php.php 2026-08-20 OldNGrey
+ */
+/**
+ * @var queryFactoryResult $db
  */
 
 /**
  * Load in the language file
  */
+//todo review
 require(DIR_FS_CATALOG . DIR_WS_MODULES . 'require_languages.php');
 global $breadcrumb;                     //BMH
 

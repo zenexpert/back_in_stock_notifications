@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 /**
  * Ceon Back In Stock Notifications common link build for product listing pages.
  *
@@ -12,8 +14,11 @@ declare(strict_types=1);
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://dev.ceon.net/web/zen-cart/back-in-stock-notifications
  * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: header_php.php 2024 01 20 torvista
- * @version     $Id: ceon_bis_product_list_link.php 2026-08-19 OldNGrey BMH Ver3.5
+ * @version     $Id: ceon_bis_product_list_link.php 2026-12-09 torvista
+ */
+/**
+ * @var array $p1
+ * @var string $p2
  */
 
 // BEGIN CEON BACK IN STOCK NOTIFICATIONS 1 of 1
@@ -21,11 +26,7 @@ declare(strict_types=1);
 global $db, $current_page;
 //global $p1, $p2; Do not declare as this is an include file
 
-if (
-    defined('BACK_IN_STOCK_NOTIFICATIONS_ENABLED')
-    && BACK_IN_STOCK_NOTIFICATIONS_ENABLED == 1
-    && $current_page != 'product_info'
-) {
+if ( $current_page !== 'product_info' && zen_config('BACK_IN_STOCK_NOTIFICATIONS_ENABLED') === '1') {
     // Add a link, to the Back In Stock Notification form on the product listing page for this product
     //BUT exclude product_info page which has its own  logic
 
@@ -66,9 +67,9 @@ if (
                 BACK_IN_STOCK_NOTIFICATION_TEXT_ALREADY_SUBSCRIBED;
         }
     }
-    if ($product_listing_bisn_link == '') {                             // Build link to BISN form in product details page
+    if ($product_listing_bisn_link === '') {                             // Build link to BISN form in product details page
 
-        if (BACK_IN_STOCK_REQUIRES_LOGIN != '1') {                      // no login required
+        if (zen_config('BACK_IN_STOCK_REQUIRES_LOGIN') !== '1') {                      // no login required
 
             // Only include cPath when the listing itself was reached through a
             // category: prevents "Undefined variable" on search-results /

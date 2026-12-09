@@ -1,4 +1,27 @@
-<?php // BEGIN CEON BACK IN STOCK NOTIFICATIONS 2 of 2
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Ceon Back In Stock Notification
+ *
+ * @package     ceon_back_in_stock_notifications
+ * @author      Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
+ * @copyright   Copyright 2004-2012 Ceon
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
+ * @copyright   Portions Copyright 2003 osCommerce
+ * @link        https://www.ceon.net
+ * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
+ * @version     $Id: ceon_bis_product_info.php 2026-12-09 torvista
+ */
+/**
+ * @var string $back_in_stock_notification_form_customer_email
+ * @var string $back_in_stock_notification_form_customer_email_confirmation
+ * @var string $back_in_stock_notification_form_customer_name
+ * @var template_func $template
+ */
+
+// BEGIN CEON BACK IN STOCK NOTIFICATIONS 2 of 2
 
 global $db, $current_page_base;
 global $request_type, $products_name;
@@ -99,4 +122,3 @@ if (BACK_IN_STOCK_REQUIRES_LOGIN !== '1' && isset($back_in_stock_notification_bu
     print $back_in_stock_notification_form->getXHTMLSource();
 }
 // END CEON BACK IN STOCK NOTIFICATIONS 2 of 2
-

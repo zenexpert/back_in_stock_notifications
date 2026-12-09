@@ -12,7 +12,7 @@ declare(strict_types=1);
  * @copyright   Copyright 2004-2012 Ceon
  * @link        https://www.dev.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: class.CeonEmailValidation.php 904 2023-11-12 torvista
+ * @version     $Id: class.CeonEmailValidation.php 2026-12-09 torvista
  */
 class CeonEmailValidation
 {
@@ -66,7 +66,7 @@ class CeonEmailValidation
             'to:'
         ];
 
-        for ($i = 0, $num_test_strings = sizeof($test_strings); $i < $num_test_strings; $i++) {
+        for ($i = 0, $num_test_strings = count($test_strings); $i < $num_test_strings; $i++) {
             if (!(!str_contains(strtolower($header), strtolower($test_strings[$i])))) {
                 // Attempt found
                 return true;
