@@ -81,7 +81,7 @@ $define = [
 
     'TEXT_BISN_CRON_HEADING' => 'Automatic cron sending',
     'TEXT_BISN_CRON_DISABLED' => 'Cron sending is currently <strong>disabled</strong>. Enable it under <strong>Configuration &gt; Back In Stock Notifications</strong> and set a secure cron key.',
-    'TEXT_BISN_CRON_INTRO' => 'Schedule a recurring job (every 5–15 minutes is typical) to send restock notifications in small batches. Throttling settings protect shared-host hourly mail quotas.',
+    'TEXT_BISN_CRON_INTRO' => 'Schedule a recurring job (every 5â€“15 minutes is typical) to send restock notifications in small batches. Throttling settings protect shared-host hourly mail quotas.',
     'TEXT_BISN_CRON_URL_LABEL' => 'Cron URL',
     'TEXT_BISN_CRON_WGET_LABEL' => 'Example wget command',
     'TEXT_BISN_CRON_CLI_LABEL' => 'Example CLI command',
