@@ -95,8 +95,6 @@ if ($build_form) {
 // Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
 if (function_exists('recaptcha_get_html') && zen_config('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') === 'true') {
     echo recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
-} else {
-    echo '<!-- Google reCaptcha: not used/enabled -->';
 }
 ?>
     </fieldset>

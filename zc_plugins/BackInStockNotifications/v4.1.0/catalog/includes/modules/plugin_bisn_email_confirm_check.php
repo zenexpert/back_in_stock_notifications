@@ -78,7 +78,8 @@ form[name="back_in_stock_notification"] .bisn-submit-disabled input {
                 if (ok) {
                     el.removeAttribute('aria-disabled');
                 } else {
-                    el.setAttribute('aria-disabled', 'true');
+                    // not required on a disabled field
+                    // el.setAttribute('aria-disabled', 'true');
                 }
             });
             submitWrap.classList.toggle('bisn-submit-disabled', !ok);

@@ -67,7 +67,7 @@ $define = [
 
     'EMAIL_GREETING' => 'Dear %s,',
     'EMAIL_INTRO_SINGULAR1' => 'We have restocked a product you asked to be notified about.',
-    'EMAIL_INTRO_SINGULAR2' => 'Please check it out before it goes out of stock again!',
+    'EMAIL_INTRO_SINGULAR2' => 'Please visit us before it goes out of stock again!',
     'EMAIL_INTRO_PLURAL1' => 'We have restocked several products you asked to be notified about.',
     'EMAIL_INTRO_PLURAL2' => 'Please check them out before they go out of stock again!',
     'PRODUCTS_DETAIL_TITLE_SINGULAR' => 'Product Back In Stock',

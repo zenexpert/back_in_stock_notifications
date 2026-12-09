@@ -76,8 +76,6 @@ echo zen_draw_form(
 // Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
 if (function_exists('recaptcha_get_html') && zen_config('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') === 'true') {
     echo recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
-} else {
-    echo '<!-- Google reCaptcha: not used/enabled -->';
 }
 ?>
     <div class="buttonRow forward"><?= zen_image_submit(BUTTON_IMAGE_NOTIFY_ME, BUTTON_NOTIFY_ME_ALT, 'name="notify_me" id="bisn_notify_submit"') ?></div>
