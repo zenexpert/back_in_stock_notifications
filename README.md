@@ -1,16 +1,16 @@
 # Back In Stock Notifications
 
-**Version:** 4.1.0  
+**Version:** 4.1.1  
 **Platform:** Zen Cart 2.1.0 through 3.0.0 · PHP 8.3+  
 **Architecture:** Encapsulated plugin (`zc_plugins`), observer-based  
-**Current package:** `zc_plugins/BackInStockNotifications/v4.1.0/`
+**Current package:** `zc_plugins/BackInStockNotifications/v4.1.1/`
 
 When a product is out of stock, a subscription form is shown on that product's page so customers can choose to be notified by e-mail when it is back in stock.  
 The subscriptions can be managed per product/per customer in the Admin or a cron job may be used to send the noticiations automatically.  
 Customers nay cancel their subscription from their account or via an unsubscribe link in the initial subscription confirmation e-mail.
 
-Full HTML documentation: [`v4.1.0/readme.html`](zc_plugins/BackInStockNotifications/v4.1.0/readme.html)  
-Changelog: [`v4.1.0/changelog.txt`](zc_plugins/BackInStockNotifications/v4.1.0/changelog.txt)
+Full HTML documentation: [`v4.1.1/readme.html`](zc_plugins/BackInStockNotifications/v4.1.1/readme.html)  
+Changelog: [`v4.1.1/changelog.txt`](zc_plugins/BackInStockNotifications/v4.1.1/changelog.txt)
 
 ---
 
@@ -38,7 +38,7 @@ Schema, configuration, admin pages, `bisn_cron.php`, and e-mail templates are ma
 
 1. Backup the database and any customized files under `email/`.
 2. Place the plugin so this exists:  
-   `zc_plugins/BackInStockNotifications/v4.1.0/manifest.php`
+   `zc_plugins/BackInStockNotifications/v4.1.1/manifest.php`
 3. Admin -> **Modules -> Plugin Manager** (or **Plugins -> Plugin Manager**).
 4. **Install** (new) or **Upgrade** (from an earlier version). The installer will:
    - Create/upgrade the subscriptions table (including `languages_id`)
@@ -122,7 +122,11 @@ The old Ceon XHTML placeholder template engine for the storefront subscribe form
 
 ## Changelog
 
-See [`v4.1.0/changelog.txt`](zc_plugins/BackInStockNotifications/v4.1.0/changelog.txt) for the full history.
+See [`v4.1.1/changelog.txt`](zc_plugins/BackInStockNotifications/v4.1.1/changelog.txt) for the full history.
+
+### v4.1.1 (summary)
+
+- Fixes listing links, "Notify Me" on templates with an unclosed cart form, cron sending, admin paging and installer clean-up. See the changelog.
 
 ### v4.1.0 (summary)
 
